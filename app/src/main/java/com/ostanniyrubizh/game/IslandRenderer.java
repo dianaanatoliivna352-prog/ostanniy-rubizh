@@ -59,7 +59,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         playerZ+=(-moveX*(float)Math.cos(cameraAngle)-moveY*(float)Math.sin(cameraAngle))*3.4f*dt;
         playerX=Math.max(-29,Math.min(29,playerX));playerZ=Math.max(-29,Math.min(29,playerZ));
         for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){float dx=playerX-enemyX[i],dz=playerZ-enemyZ[i];float dist=(float)Math.sqrt(dx*dx+dz*dz);if(dist>1.8f){enemyX[i]+=dx/dist*0.42f*dt;enemyZ[i]+=dz/dist*0.42f*dt;}else if(health>0){damageClock+=dt;if(damageClock>=0.65f){int hit=7; if(armor>0){int absorbed=Math.min(armor,5);armor-=absorbed;hit-=absorbed;} health=Math.max(0,health-hit);damageClock=0;}}}}
-        if(bulletLife>0){bulletX+=(float)Math.sin(cameraAngle)*12f*dt;bulletZ+=(float)Math.cos(cameraAngle)*12f*dt;bulletLife-=dt;for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){float dx=bulletX-enemyX[i],dz=bulletZ-enemyZ[i];if(dx*dx+dz*dz<1.8f){enemyAlive[i]=false;kills++;bulletLife=0;break;}}}}
+        if(bulletLife>0){bulletX-=(float)Math.sin(cameraAngle)*12f*dt;bulletZ-=(float)Math.cos(cameraAngle)*12f*dt;bulletLife-=dt;for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){float dx=bulletX-enemyX[i],dz=bulletZ-enemyZ[i];if(dx*dx+dz*dz<1.8f){enemyAlive[i]=false;kills++;bulletLife=0;break;}}}}
         float cx=playerX+(float)Math.sin(cameraAngle)*7f, cz=playerZ+(float)Math.cos(cameraAngle)*7f;
         Matrix.setLookAtM(view,0,cx,4.8f,cz,playerX,1.15f,playerZ,0,1,0);
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT|GLES20.GL_DEPTH_BUFFER_BIT);GLES20.glUseProgram(program);
@@ -168,6 +168,16 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         GLES20.glUniformMatrix4fv(mvpHandle,1,false,out,0);GLES20.glUniform4f(colorHandle,r,g,b,1f);
         GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,36);
     }
+    public void restart(){
+        playerX=0;playerZ=0;cameraAngle=0;
+        ammo=12;reserveAmmo=60;kills=0;health=100;armor=50;medkits=2;
+        enemyX[0]=-8f;enemyX[1]=12f;enemyX[2]=18f;enemyX[3]=-19f;
+        enemyZ[0]=8f;enemyZ[1]=13f;enemyZ[2]=-16f;enemyZ[3]=-8f;
+        for(int i=0;i<enemyAlive.length;i++)enemyAlive[i]=true;
+        bulletLife=0;damageClock=0;
+        supplyAvailable=true;lootMessage="ЗНАЙДИ ЯЩИК У GREYSTONE";
+        moveX=0;moveY=0;
+    }
     public void fire(){if(ammo>0 && bulletLife<=0){ammo--;bulletX=playerX;bulletZ=playerZ;bulletLife=1.8f;}}
     public void collectSupply(){
         float dx=playerX-6f,dz=playerZ-8f;
@@ -196,7 +206,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     public String getLootMessage(){return lootMessage;}
 
     public void reload(){if(ammo<30 && reserveAmmo>0){int needed=30-ammo;int loaded=Math.min(needed,reserveAmmo);ammo+=loaded;reserveAmmo-=loaded;}}
-    public String getHudStats(){int alive=0;for(boolean a:enemyAlive)if(a)alive++;return "ЗДОРОВ’Я "+health+"%  |  БРОНЯ "+armor+"  |  НАБОЇ "+ammo+"/"+reserveAmmo+"  |  АПТЕЧКИ "+medkits+"  |  УСУНЕНО "+kills+"  |  ЦІЛІ "+alive+(health==0?"  |  ПОРАЗКА":"");}
+    public String getHudStats(){int alive=0;for(boolean a:enemyAlive)if(a)alive++;return "ЗДОРОВ’Я "+health+"%  |  БРОНЯ "+armor+"  |  НАБОЇ "+ammo+"/"+reserveAmmo+"  |  АПТЕЧКИ "+medkits+"  |  УСУНЕНО "+kills+"  |  ЦІЛІ "+alive+(health==0?"  |  ПОРАЗКА":(alive==0?"  |  РАЙОН ЗАЧИЩЕНО":""));}
     public void useMedkit(){if(medkits>0 && health>0 && health<100){medkits--;health=Math.min(100,health+40);}}
     public int getMedkits(){return medkits;}
     public void setJoystick(float x,float y){joyX=x;joyY=y;moveX=0;moveY=0;}
