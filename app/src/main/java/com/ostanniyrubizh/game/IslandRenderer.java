@@ -20,7 +20,8 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     private final float[] enemyZ={8f,13f,-16f,-8f};
     private final boolean[] enemyAlive={true,true,true,true};
     private float bulletX=0,bulletZ=0,bulletLife=0;
-    private int ammo=12,kills=0,health=100,medkits=2;\n    private float damageClock=0;
+    private int ammo=12,kills=0,health=100,medkits=2;
+    private float damageClock=0;
     private volatile int outfit=0, weather=0;
     private static final String[] OUTFITS={"РОЗВІДНИК","ШТУРМОВИК","ПІВНІЧ"};
     private static final String[] WEATHER={"ЯСНО","ТУМАН","ДОЩ"};
@@ -144,7 +145,9 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,36);
     }
     public void fire(){if(ammo>0 && bulletLife<=0){ammo--;bulletX=playerX;bulletZ=playerZ;bulletLife=1.8f;}}
-    public String getHudStats(){int alive=0;for(boolean a:enemyAlive)if(a)alive++;return "ЗДОРОВ’Я "+health+"%  |  НАБОЇ "+ammo+"  |  УСУНЕНО "+kills+"  |  ЦІЛІ "+alive+(health==0?"  |  ПОРАЗКА":"");}\n    public void useMedkit(){if(medkits>0 && health>0 && health<100){medkits--;health=Math.min(100,health+40);}}\n    public int getMedkits(){return medkits;}
+    public String getHudStats(){int alive=0;for(boolean a:enemyAlive)if(a)alive++;return "ЗДОРОВ’Я "+health+"%  |  НАБОЇ "+ammo+"  |  УСУНЕНО "+kills+"  |  ЦІЛІ "+alive+(health==0?"  |  ПОРАЗКА":"");}
+    public void useMedkit(){if(medkits>0 && health>0 && health<100){medkits--;health=Math.min(100,health+40);}}
+    public int getMedkits(){return medkits;}
     public void setJoystick(float x,float y){joyX=x;joyY=y;moveX=0;moveY=0;}
     public void moveJoystick(float x,float y){float dx=x-joyX,dy=y-joyY;float len=(float)Math.sqrt(dx*dx+dy*dy);float max=85f;if(len>max){dx*=max/len;dy*=max/len;}moveX=dx/max;moveY=dy/max;}
     public void turnCamera(float dx){cameraAngle+=dx;}
