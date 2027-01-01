@@ -7,7 +7,10 @@ import android.view.MotionEvent;
 import android.opengl.GLSurfaceView;
 import android.widget.FrameLayout;
 import android.widget.TextView;
+import android.widget.LinearLayout;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.os.Handler;
@@ -15,13 +18,13 @@ import android.os.Looper;
 
 public class MainActivity extends Activity {
     private GameSurface game;
-    private TextView hud;
+    private TextView hud, outfitLabel, weatherLabel;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable refresh = new Runnable() {
         @Override public void run() {
             if (game != null && hud != null) {
-                hud.setText("ОСТАННІЙ РУБІЖ   •   GREYSTONE\nДослідження острова  |  Рух — ліворуч  |  Огляд — свайп праворуч");
-                handler.postDelayed(this, 500);
+                hud.setText("ОСТАННІЙ РУБІЖ  •  GREYSTONE\n3D ОСТРІВ  |  16 РАЙОНІВ  |  3 СЕКРЕТНІ ЗОНИ");
+                handler.postDelayed(this, 700);
             }
         }
     };
@@ -31,22 +34,49 @@ public class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(5894 | 1024 | 512);
         FrameLayout root = new FrameLayout(this);
         game = new GameSurface();
-        root.addView(game);
+        root.addView(game, new FrameLayout.LayoutParams(-1, -1));
+
         hud = new TextView(this);
         hud.setTextColor(Color.WHITE);
         hud.setTextSize(13);
+        hud.setTypeface(Typeface.DEFAULT_BOLD);
         hud.setGravity(Gravity.TOP | Gravity.LEFT);
-        hud.setPadding(24, 18, 24, 12);
-        hud.setShadowLayer(4, 1, 2, Color.BLACK);
-        root.addView(hud);
+        hud.setPadding(22, 16, 22, 12);
+        hud.setShadowLayer(5, 1, 2, Color.BLACK);
+        root.addView(hud, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.LEFT));
+
+        LinearLayout controls = new LinearLayout(this);
+        controls.setOrientation(LinearLayout.VERTICAL);
+        controls.setGravity(Gravity.RIGHT);
+        controls.setPadding(8, 12, 16, 8);
+        outfitLabel = makeButton("ОДЯГ: РОЗВІДНИК");
+        weatherLabel = makeButton("ПОГОДА: ЯСНО");
+        outfitLabel.setOnClickListener(v -> { game.renderer.nextOutfit(); updateLabels(); });
+        weatherLabel.setOnClickListener(v -> { game.renderer.nextWeather(); updateLabels(); });
+        controls.addView(outfitLabel);
+        controls.addView(weatherLabel);
+        root.addView(controls, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT));
         setContentView(root);
         handler.post(refresh);
+    }
+    private TextView makeButton(String label) {
+        TextView t = new TextView(this);
+        t.setText(label); t.setTextColor(Color.WHITE); t.setTextSize(11); t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setPadding(14, 11, 14, 11); t.setGravity(Gravity.CENTER);
+        GradientDrawable bg = new GradientDrawable(); bg.setColor(0xCC17251F); bg.setCornerRadius(18); bg.setStroke(1, 0xFF9BB59D);
+        t.setBackground(bg);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.bottomMargin = 8; t.setLayoutParams(lp);
+        return t;
+    }
+    private void updateLabels() {
+        outfitLabel.setText("ОДЯГ: " + game.renderer.getOutfitName());
+        weatherLabel.setText("ПОГОДА: " + game.renderer.getWeatherName());
     }
     @Override protected void onPause() { super.onPause(); if (game != null) game.onPause(); handler.removeCallbacks(refresh); }
     @Override protected void onResume() { super.onResume(); if (game != null) game.onResume(); handler.post(refresh); }
 
     class GameSurface extends GLSurfaceView {
-        private final IslandRenderer renderer;
+        final IslandRenderer renderer;
         private float downX, downY;
         private boolean look = false;
         GameSurface() {
@@ -66,8 +96,7 @@ public class MainActivity extends Activity {
             if (e.getAction()==MotionEvent.ACTION_MOVE) {
                 if (look) renderer.turnCamera((x-downX)*0.006f);
                 else renderer.moveJoystick(x,y);
-                downX=x; downY=y;
-                return true;
+                downX=x; downY=y; return true;
             }
             if (e.getAction()==MotionEvent.ACTION_UP || e.getAction()==MotionEvent.ACTION_CANCEL) {
                 renderer.releaseTouch(); return true;
