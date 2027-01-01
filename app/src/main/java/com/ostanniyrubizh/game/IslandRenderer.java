@@ -209,6 +209,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     public String getHudStats(){int alive=0;for(boolean a:enemyAlive)if(a)alive++;return "ЗДОРОВ’Я "+health+"%  |  БРОНЯ "+armor+"  |  НАБОЇ "+ammo+"/"+reserveAmmo+"  |  АПТЕЧКИ "+medkits+"  |  УСУНЕНО "+kills+"  |  ЦІЛІ "+alive+(health==0?"  |  ПОРАЗКА":(alive==0?"  |  РАЙОН ЗАЧИЩЕНО":""));}
     public void useMedkit(){if(medkits>0 && health>0 && health<100){medkits--;health=Math.min(100,health+40);}}
     public int getMedkits(){return medkits;}
+    public int getAmmo(){return ammo;}
     public void setJoystick(float x,float y){joyX=x;joyY=y;moveX=0;moveY=0;}
     public void moveJoystick(float x,float y){float dx=x-joyX,dy=y-joyY;float len=(float)Math.sqrt(dx*dx+dy*dy);float max=85f;if(len>max){dx*=max/len;dy*=max/len;}moveX=dx/max;moveY=dy/max;}
     public void turnCamera(float dx){cameraAngle+=dx;}
