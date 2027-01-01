@@ -214,10 +214,10 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         mapPoint(map,6,8,'C');
         for(int i=0;i<enemyAlive.length;i++)if(enemyAlive[i])mapWorldPoint(map,enemyX[i],enemyZ[i],'E');
         mapWorldPoint(map,playerX,playerZ,'P');
-        StringBuilder out=new StringBuilder("       КАРТА GREYSTONE\\n");
-        out.append("     Пн ↑\\n");
-        for(int z=0;z<map.length;z++){for(int x=0;x<map[z].length;x++)out.append(map[z][x]).append(' ');out.append('\\n');}
-        out.append("\\nP — ТИ, E — ВОРОГ, C — ЯЩИК");
+        StringBuilder out=new StringBuilder("       КАРТА GREYSTONE\n");
+        out.append("     Пн ↑\n");
+        for(int z=0;z<map.length;z++){for(int x=0;x<map[z].length;x++)out.append(map[z][x]).append(' ');out.append('\n');}
+        out.append("\nP — ТИ, E — ВОРОГ, C — ЯЩИК");
         return out.toString();
     }
     private void mapWorldPoint(char[][] map,float x,float z,char marker){
