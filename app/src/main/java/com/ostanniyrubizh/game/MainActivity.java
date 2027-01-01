@@ -18,7 +18,7 @@ import android.os.Looper;
 
 public class MainActivity extends Activity {
     private GameSurface game;
-    private TextView hud, outfitLabel, weatherLabel, fireLabel, medkitLabel;
+    private TextView hud, outfitLabel, weatherLabel, fireLabel, medkitLabel, reloadLabel;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable refresh = new Runnable() {
         @Override public void run() {
@@ -58,6 +58,9 @@ public class MainActivity extends Activity {
         fireLabel = makeButton("ВОГОНЬ  •  12");
         fireLabel.setOnClickListener(v -> game.renderer.fire());
         controls.addView(fireLabel);
+        reloadLabel = makeButton("ПЕРЕЗАРЯДКА");
+        reloadLabel.setOnClickListener(v -> game.renderer.reload());
+        controls.addView(reloadLabel);
         medkitLabel = makeButton("АПТЕЧКА  •  +40");
         medkitLabel.setOnClickListener(v -> { game.renderer.useMedkit(); medkitLabel.setText("АПТЕЧКА  •  " + game.renderer.getMedkits()); });
         controls.addView(medkitLabel);
