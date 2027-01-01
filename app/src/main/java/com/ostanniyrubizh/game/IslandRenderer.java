@@ -26,7 +26,8 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     // 0 — слабкий розвідник з пістолетом, 1 — новачок з дешевим автоматом, 2 — неточний стрілець
     private final int[] botType={0,1,2,1,0,2,1,0};
     private float bulletX=0,bulletZ=0,bulletLife=0;
-    private int ammo=12,reserveAmmo=60,kills=0,health=100,armor=50,medkits=2,wave=1;
+    private int ammo=12,reserveAmmo=60,pistolAmmo=8,pistolReserve=32,bulletDamage=34,kills=0,health=100,armor=50,medkits=2,wave=1;
+    private boolean pistolEquipped=false;
     private float waveBreak=0;
     private boolean supplyAvailable=true;
     private String lootMessage="ЗНАЙДИ ЯЩИК У GREYSTONE";
@@ -68,7 +69,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         int activeEnemies=0;
         for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){activeEnemies++;int type=botType[i];float dx=playerX-enemyX[i],dz=playerZ-enemyZ[i];float dist=(float)Math.sqrt(dx*dx+dz*dz);float preferred=type==0?4.5f:(type==1?6.5f:8.0f);float speed=(type==0?0.48f:(type==1?0.38f:0.30f));float dir=dist>preferred+1.5f?1f:(dist<preferred-1.5f?-0.45f:0f);if(dist>0.01f){enemyX[i]+=dx/dist*speed*dir*dt;enemyZ[i]+=dz/dist*speed*dir*dt;}float range=type==0?6f:(type==1?8f:10f);if(dist<range && health>0){botFireClock[i]+=dt;float cooldown=type==0?4.2f:(type==1?3.6f:4.8f);if(botFireClock[i]>=cooldown){float aim=(float)Math.sin(time*1.7f+i*2.31f);if(aim>0.15f){int hit=(type==1?2:1);if(armor>0){int absorbed=Math.min(armor,hit);armor-=absorbed;hit-=absorbed;}health=Math.max(0,health-hit);}botFireClock[i]=0;}}}}
         if(activeEnemies==0 && health>0){waveBreak+=dt;if(waveBreak>=5f){wave++;waveBreak=0;for(int i=0;i<enemyAlive.length;i++){enemyAlive[i]=true;float angle=(float)(i*Math.PI/2+wave*0.55);enemyX[i]=playerX+(float)Math.cos(angle)*(12+wave%3*2);enemyZ[i]=playerZ+(float)Math.sin(angle)*(12+wave%3*2);}}}else waveBreak=0;
-        if(bulletLife>0){bulletX-=(float)Math.sin(cameraAngle)*12f*dt;bulletZ-=(float)Math.cos(cameraAngle)*12f*dt;bulletLife-=dt;for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){float dx=bulletX-enemyX[i],dz=bulletZ-enemyZ[i];if(dx*dx+dz*dz<1.8f){enemyHealth[i]=Math.max(0,enemyHealth[i]-34);if(enemyHealth[i]==0){enemyAlive[i]=false;kills++;lootDropX[i]=enemyX[i];lootDropZ[i]=enemyZ[i];lootDropAvailable[i]=true;}bulletLife=0;break;}}}}
+        if(bulletLife>0){bulletX-=(float)Math.sin(cameraAngle)*12f*dt;bulletZ-=(float)Math.cos(cameraAngle)*12f*dt;bulletLife-=dt;for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){float dx=bulletX-enemyX[i],dz=bulletZ-enemyZ[i];if(dx*dx+dz*dz<1.8f){enemyHealth[i]=Math.max(0,enemyHealth[i]-bulletDamage);if(enemyHealth[i]==0){enemyAlive[i]=false;kills++;lootDropX[i]=enemyX[i];lootDropZ[i]=enemyZ[i];lootDropAvailable[i]=true;}bulletLife=0;break;}}}}
         float cx=playerX+(float)Math.sin(cameraAngle)*7f, cz=playerZ+(float)Math.cos(cameraAngle)*7f;
         Matrix.setLookAtM(view,0,cx,4.8f,cz,playerX,1.15f,playerZ,0,1,0);
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT|GLES20.GL_DEPTH_BUFFER_BIT);GLES20.glUseProgram(program);
@@ -183,7 +184,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     }
     public void restart(){
         playerX=0;playerZ=0;cameraAngle=0;
-        ammo=12;reserveAmmo=60;kills=0;health=100;armor=50;medkits=2;wave=1;waveBreak=0;
+        ammo=12;reserveAmmo=60;pistolAmmo=8;pistolReserve=32;pistolEquipped=false;bulletDamage=34;kills=0;health=100;armor=50;medkits=2;wave=1;waveBreak=0;
         enemyX[0]=-8f;enemyX[1]=12f;enemyX[2]=18f;enemyX[3]=-19f;enemyX[4]=-24f;enemyX[5]=25f;enemyX[6]=3f;enemyX[7]=-5f;
         enemyZ[0]=8f;enemyZ[1]=13f;enemyZ[2]=-16f;enemyZ[3]=-8f;enemyZ[4]=-18f;enemyZ[5]=16f;enemyZ[6]=25f;enemyZ[7]=-25f;
         for(int i=0;i<enemyAlive.length;i++){enemyAlive[i]=true;enemyHealth[i]=100;botFireClock[i]=0;lootDropAvailable[i]=false;}
@@ -191,7 +192,11 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         supplyAvailable=true;lootMessage="ЗНАЙДИ ЯЩИК У GREYSTONE";
         moveX=0;moveY=0;
     }
-    public void fire(){if(ammo>0 && bulletLife<=0){ammo--;bulletX=playerX;bulletZ=playerZ;bulletLife=1.8f;}}
+    public void fire(){if(bulletLife<=0){if(pistolEquipped){if(pistolAmmo<=0)return;pistolAmmo--;bulletDamage=22;}else{if(ammo<=0)return;ammo--;bulletDamage=34;}bulletX=playerX;bulletZ=playerZ;bulletLife=1.8f;}}
+    public void switchWeapon(){pistolEquipped=!pistolEquipped;}
+    public String getWeaponName(){return pistolEquipped?"ПІСТОЛЕТ":"ШТУРМОВА ГВИНТІВКА";}
+    public int getCurrentAmmo(){return pistolEquipped?pistolAmmo:ammo;}
+    public int getCurrentReserve(){return pistolEquipped?pistolReserve:reserveAmmo;}
     public void collectSupply(){
         for(int i=0;i<lootDropAvailable.length;i++){if(lootDropAvailable[i]){float lx=playerX-lootDropX[i],lz=playerZ-lootDropZ[i];if(lx*lx+lz*lz<=9f){reserveAmmo+=12;armor=Math.min(100,armor+10);lootDropAvailable[i]=false;lootMessage="ЗІБРАНО З ВОРОГА: +12 НАБОЇВ, +10 БРОНІ";return;}}}
         float dx=playerX-6f,dz=playerZ-8f;
@@ -204,9 +209,9 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         return "      РЮКЗАК / СПОРЯДЖЕННЯ\n"
             + "━━━━━━━━━━━━━━━━━━━━\n"
             + "[1] ЗБРОЯ\n"
-            + "    Штурмова гвинтівка\n"
-            + "    Магазин: "+ammo+" / 30\n"
-            + "    Запас набоїв: "+reserveAmmo+"\n\n"
+            + "    Активна: "+getWeaponName()+"\n"
+            + "    Гвинтівка: "+ammo+" / 30  |  запас: "+reserveAmmo+"\n"
+            + "    Пістолет: "+pistolAmmo+" / 12  |  запас: "+pistolReserve+"\n\n"
             + "[2] МЕДИЦИНА\n"
             + "    Аптечки: "+medkits+"\n"
             + "    Здоров’я: "+health+"%\n\n"
@@ -242,8 +247,8 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     public String getLootMessage(){return lootMessage;}
     private int countLootDrops(){int count=0;for(boolean available:lootDropAvailable)if(available)count++;return count;}
 
-    public void reload(){if(ammo<30 && reserveAmmo>0){int needed=30-ammo;int loaded=Math.min(needed,reserveAmmo);ammo+=loaded;reserveAmmo-=loaded;}}
-    public String getHudStats(){int alive=0;for(boolean a:enemyAlive)if(a)alive++;String state=health==0?"ПОРАЗКА":(alive==0?"РАЙОН ЗАЧИЩЕНО • НАСТУПНА ХВИЛЯ ЗА "+Math.max(0,(int)Math.ceil(5f-waveBreak))+" С":"");return "ХВИЛЯ "+wave+"  |  ЗДОРОВ’Я "+health+"%  |  БРОНЯ "+armor+"  |  НАБОЇ "+ammo+"/"+reserveAmmo+"  |  АПТЕЧКИ "+medkits+"  |  УСУНЕНО "+kills+"  |  ЦІЛІ "+alive+(state.isEmpty()?"":"  |  "+state);}
+    public void reload(){if(pistolEquipped){if(pistolAmmo<12 && pistolReserve>0){int needed=12-pistolAmmo;int loaded=Math.min(needed,pistolReserve);pistolAmmo+=loaded;pistolReserve-=loaded;}}else if(ammo<30 && reserveAmmo>0){int needed=30-ammo;int loaded=Math.min(needed,reserveAmmo);ammo+=loaded;reserveAmmo-=loaded;}}
+    public String getHudStats(){int alive=0;for(boolean a:enemyAlive)if(a)alive++;String state=health==0?"ПОРАЗКА":(alive==0?"РАЙОН ЗАЧИЩЕНО • НАСТУПНА ХВИЛЯ ЗА "+Math.max(0,(int)Math.ceil(5f-waveBreak))+" С":"");return "ЗБРОЯ "+getWeaponName()+"  |  ХВИЛЯ "+wave+"  |  ЗДОРОВ’Я "+health+"%  |  БРОНЯ "+armor+"  |  НАБОЇ "+ammo+"/"+reserveAmmo+"  |  АПТЕЧКИ "+medkits+"  |  УСУНЕНО "+kills+"  |  ЦІЛІ "+alive+(state.isEmpty()?"":"  |  "+state);}
     public void useMedkit(){if(medkits>0 && health>0 && health<100){medkits--;health=Math.min(100,health+40);}}
     public int getMedkits(){return medkits;}
     public int getAmmo(){return ammo;}
