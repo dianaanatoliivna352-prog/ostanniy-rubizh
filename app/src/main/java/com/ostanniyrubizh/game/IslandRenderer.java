@@ -20,7 +20,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     private final float[] enemyZ={8f,13f,-16f,-8f};
     private final boolean[] enemyAlive={true,true,true,true};
     private float bulletX=0,bulletZ=0,bulletLife=0;
-    private int ammo=12,reserveAmmo=60,kills=0,health=100,armor=50,medkits=2;
+    private int ammo=12,reserveAmmo=60,kills=0,health=100,armor=50,medkits=2,wave=1;\n    private float waveBreak=0;
     private boolean supplyAvailable=true;
     private String lootMessage="ЗНАЙДИ ЯЩИК У GREYSTONE";
     private float damageClock=0;
@@ -58,7 +58,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         playerX+=(-moveX*(float)Math.sin(cameraAngle)+moveY*(float)Math.cos(cameraAngle))*3.4f*dt;
         playerZ+=(-moveX*(float)Math.cos(cameraAngle)-moveY*(float)Math.sin(cameraAngle))*3.4f*dt;
         playerX=Math.max(-29,Math.min(29,playerX));playerZ=Math.max(-29,Math.min(29,playerZ));
-        for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){float dx=playerX-enemyX[i],dz=playerZ-enemyZ[i];float dist=(float)Math.sqrt(dx*dx+dz*dz);if(dist>1.8f){enemyX[i]+=dx/dist*0.42f*dt;enemyZ[i]+=dz/dist*0.42f*dt;}else if(health>0){damageClock+=dt;if(damageClock>=0.65f){int hit=7; if(armor>0){int absorbed=Math.min(armor,5);armor-=absorbed;hit-=absorbed;} health=Math.max(0,health-hit);damageClock=0;}}}}
+        int activeEnemies=0;\n        for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){activeEnemies++;float dx=playerX-enemyX[i],dz=playerZ-enemyZ[i];float dist=(float)Math.sqrt(dx*dx+dz*dz);if(dist>1.8f){float speed=0.42f+Math.min(wave,8)*0.025f;enemyX[i]+=dx/dist*speed*dt;enemyZ[i]+=dz/dist*speed*dt;}else if(health>0){damageClock+=dt;if(damageClock>=0.65f){int hit=7; if(armor>0){int absorbed=Math.min(armor,5);armor-=absorbed;hit-=absorbed;} health=Math.max(0,health-hit);damageClock=0;}}}}\n        if(activeEnemies==0 && health>0){waveBreak+=dt;if(waveBreak>=5f){wave++;waveBreak=0;for(int i=0;i<enemyAlive.length;i++){enemyAlive[i]=true;float angle=(float)(i*Math.PI/2+wave*0.55);enemyX[i]=playerX+(float)Math.cos(angle)*(12+wave%3*2);enemyZ[i]=playerZ+(float)Math.sin(angle)*(12+wave%3*2);}}}else waveBreak=0;
         if(bulletLife>0){bulletX-=(float)Math.sin(cameraAngle)*12f*dt;bulletZ-=(float)Math.cos(cameraAngle)*12f*dt;bulletLife-=dt;for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){float dx=bulletX-enemyX[i],dz=bulletZ-enemyZ[i];if(dx*dx+dz*dz<1.8f){enemyAlive[i]=false;kills++;bulletLife=0;break;}}}}
         float cx=playerX+(float)Math.sin(cameraAngle)*7f, cz=playerZ+(float)Math.cos(cameraAngle)*7f;
         Matrix.setLookAtM(view,0,cx,4.8f,cz,playerX,1.15f,playerZ,0,1,0);
@@ -170,7 +170,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     }
     public void restart(){
         playerX=0;playerZ=0;cameraAngle=0;
-        ammo=12;reserveAmmo=60;kills=0;health=100;armor=50;medkits=2;
+        ammo=12;reserveAmmo=60;kills=0;health=100;armor=50;medkits=2;wave=1;waveBreak=0;
         enemyX[0]=-8f;enemyX[1]=12f;enemyX[2]=18f;enemyX[3]=-19f;
         enemyZ[0]=8f;enemyZ[1]=13f;enemyZ[2]=-16f;enemyZ[3]=-8f;
         for(int i=0;i<enemyAlive.length;i++)enemyAlive[i]=true;
@@ -206,7 +206,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     public String getLootMessage(){return lootMessage;}
 
     public void reload(){if(ammo<30 && reserveAmmo>0){int needed=30-ammo;int loaded=Math.min(needed,reserveAmmo);ammo+=loaded;reserveAmmo-=loaded;}}
-    public String getHudStats(){int alive=0;for(boolean a:enemyAlive)if(a)alive++;return "ЗДОРОВ’Я "+health+"%  |  БРОНЯ "+armor+"  |  НАБОЇ "+ammo+"/"+reserveAmmo+"  |  АПТЕЧКИ "+medkits+"  |  УСУНЕНО "+kills+"  |  ЦІЛІ "+alive+(health==0?"  |  ПОРАЗКА":(alive==0?"  |  РАЙОН ЗАЧИЩЕНО":""));}
+    public String getHudStats(){int alive=0;for(boolean a:enemyAlive)if(a)alive++;return "ХВИЛЯ "+wave+"  |  ЗДОРОВ’Я "+health+"%  |  БРОНЯ "+armor+"  |  НАБОЇ "+ammo+"/"+reserveAmmo+"  |  АПТЕЧКИ "+medkits+"  |  УСУНЕНО "+kills+"  |  ЦІЛІ "+alive+(health==0?"  |  ПОРАЗКА":(alive==0?"  |  РАЙОН ЗАЧИЩЕНО":""));}
     public void useMedkit(){if(medkits>0 && health>0 && health<100){medkits--;health=Math.min(100,health+40);}}
     public int getMedkits(){return medkits;}
     public int getAmmo(){return ammo;}
