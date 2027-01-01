@@ -176,6 +176,23 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         reserveAmmo+=30;medkits+=1;armor=Math.min(100,armor+25);
         supplyAvailable=false;lootMessage="ЗІБРАНО: +30 НАБОЇВ, +1 АПТЕЧКА, +25 БРОНІ";
     }
+    public String getInventoryText(){
+        return "      РЮКЗАК / СПОРЯДЖЕННЯ\\n"
+            + "━━━━━━━━━━━━━━━━━━━━\\n"
+            + "[1] ЗБРОЯ\\n"
+            + "    Штурмова гвинтівка\\n"
+            + "    Магазин: "+ammo+" / 30\\n"
+            + "    Запас набоїв: "+reserveAmmo+"\\n\\n"
+            + "[2] МЕДИЦИНА\\n"
+            + "    Аптечки: "+medkits+"\\n"
+            + "    Здоров’я: "+health+"%\\n\\n"
+            + "[3] ЗАХИСТ\\n"
+            + "    Бронежилет: "+armor+"%\\n"
+            + "    Комплект: "+OUTFITS[outfit]+"\\n\\n"
+            + "[4] РЕСУРСИ\\n"
+            + "    Ящик Greystone: "+(supplyAvailable?"не обшукано":"порожній")+"\\n"
+            + "━━━━━━━━━━━━━━━━━━━━";
+    }
     public String getLootMessage(){return lootMessage;}
 
     public void reload(){if(ammo<30 && reserveAmmo>0){int needed=30-ammo;int loaded=Math.min(needed,reserveAmmo);ammo+=loaded;reserveAmmo-=loaded;}}
