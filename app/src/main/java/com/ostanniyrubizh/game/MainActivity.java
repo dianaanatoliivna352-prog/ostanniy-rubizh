@@ -67,6 +67,25 @@ public class MainActivity extends Activity {
         lootLabel = makeButton("ОБШУКАТИ ЯЩИК");
         lootLabel.setOnClickListener(v -> { game.renderer.collectSupply(); lootLabel.setText(game.renderer.getLootMessage()); });
         controls.addView(lootLabel);
+        inventoryLabel = makeButton("ІНВЕНТАР");
+        inventoryLabel.setOnClickListener(v -> {
+            boolean open = inventoryPanel.getVisibility() != View.VISIBLE;
+            inventoryPanel.setVisibility(open ? View.VISIBLE : View.GONE);
+            inventoryLabel.setText(open ? "ЗАКРИТИ ІНВЕНТАР" : "ІНВЕНТАР");
+            if (open) inventoryPanel.setText(game.renderer.getInventoryText());
+        });
+        controls.addView(inventoryLabel);
+        inventoryPanel = new TextView(this);
+        inventoryPanel.setTextColor(Color.WHITE);
+        inventoryPanel.setTextSize(15);
+        inventoryPanel.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        inventoryPanel.setPadding(26, 22, 26, 22);
+        inventoryPanel.setBackgroundColor(0xE6192822);
+        inventoryPanel.setText(game.renderer.getInventoryText());
+        inventoryPanel.setVisibility(View.GONE);
+        FrameLayout.LayoutParams inventoryParams = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
+        inventoryParams.setMargins(30, 30, 30, 30);
+        root.addView(inventoryPanel, inventoryParams);
         root.addView(controls, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT));
         setContentView(root);
         handler.post(refresh);
