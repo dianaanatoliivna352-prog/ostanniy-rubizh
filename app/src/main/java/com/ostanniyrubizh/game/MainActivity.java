@@ -18,13 +18,13 @@ import android.os.Looper;
 
 public class MainActivity extends Activity {
     private GameSurface game;
-    private TextView hud, outfitLabel, weatherLabel, fireLabel, medkitLabel, reloadLabel, lootLabel, inventoryLabel, inventoryPanel;
+    private TextView hud, outfitLabel, weatherLabel, fireLabel, medkitLabel, reloadLabel, lootLabel, inventoryLabel, inventoryPanel, mapLabel, mapPanel;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable refresh = new Runnable() {
         @Override public void run() {
             if (game != null && hud != null) {
                 hud.setText("ОСТАННІЙ РУБІЖ  •  GREYSTONE\n" + game.renderer.getHudStats());
-                if (inventoryPanel != null && inventoryPanel.getVisibility() == View.VISIBLE) inventoryPanel.setText(game.renderer.getInventoryText());
+                if (inventoryPanel != null && inventoryPanel.getVisibility() == View.VISIBLE) inventoryPanel.setText(game.renderer.getInventoryText());\n                if (mapPanel != null && mapPanel.getVisibility() == View.VISIBLE) mapPanel.setText(game.renderer.getMapText());
                 if (fireLabel != null) fireLabel.setText("ВОГОНЬ  •  " + game.renderer.getAmmo());
                 handler.postDelayed(this, 700);
             }
@@ -77,6 +77,14 @@ public class MainActivity extends Activity {
             if (open) inventoryPanel.setText(game.renderer.getInventoryText());
         });
         controls.addView(inventoryLabel);
+        mapLabel = makeButton("КАРТА МІСЦЕВОСТІ");
+        mapLabel.setOnClickListener(v -> {
+            boolean open = mapPanel.getVisibility() != View.VISIBLE;
+            mapPanel.setVisibility(open ? View.VISIBLE : View.GONE);
+            mapLabel.setText(open ? "ЗАКРИТИ КАРТУ" : "КАРТА МІСЦЕВОСТІ");
+            if (open) mapPanel.setText(game.renderer.getMapText());
+        });
+        controls.addView(mapLabel);
         TextView restartLabel = makeButton("ПОЧАТИ ЗАНОВО");
         restartLabel.setOnClickListener(v -> {
             game.renderer.restart();
@@ -97,6 +105,17 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams inventoryParams = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
         inventoryParams.setMargins(30, 30, 30, 30);
         root.addView(inventoryPanel, inventoryParams);
+        mapPanel = new TextView(this);
+        mapPanel.setTextColor(Color.WHITE);
+        mapPanel.setTextSize(13);
+        mapPanel.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        mapPanel.setPadding(20, 18, 20, 18);
+        mapPanel.setBackgroundColor(0xE6192822);
+        mapPanel.setText(game.renderer.getMapText());
+        mapPanel.setVisibility(View.GONE);
+        FrameLayout.LayoutParams mapParams = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
+        mapParams.setMargins(18, 18, 18, 18);
+        root.addView(mapPanel, mapParams);
         root.addView(controls, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT));
         setContentView(root);
         handler.post(refresh);
