@@ -24,6 +24,8 @@ public class MainActivity extends Activity {
         @Override public void run() {
             if (game != null && hud != null) {
                 hud.setText("ОСТАННІЙ РУБІЖ  •  GREYSTONE\n" + game.renderer.getHudStats());
+                if (inventoryPanel != null && inventoryPanel.getVisibility() == View.VISIBLE) inventoryPanel.setText(game.renderer.getInventoryText());
+                if (fireLabel != null) fireLabel.setText("ВОГОНЬ  •  " + game.renderer.getAmmo());
                 handler.postDelayed(this, 700);
             }
         }
