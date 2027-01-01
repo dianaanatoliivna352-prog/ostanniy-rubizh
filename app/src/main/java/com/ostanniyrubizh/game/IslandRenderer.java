@@ -3,13 +3,11 @@ package com.ostanniyrubizh.game;
 import android.opengl.GLES20;
 import android.opengl.GLSurfaceView;
 import android.opengl.Matrix;
-import android.view.View;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
-import java.util.Random;
 
 public class IslandRenderer implements GLSurfaceView.Renderer {
     private final float[] projection=new float[16], view=new float[16], model=new float[16], mvp=new float[16];
@@ -18,7 +16,9 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     private volatile float moveX=0, moveY=0, cameraAngle=0;
     private volatile float joyX, joyY;
     private float playerX=0, playerZ=0, time=0;
-    private int width=1,height=1;
+    private volatile int outfit=0, weather=0;
+    private static final String[] OUTFITS={"РОЗВІДНИК","ШТУРМОВИК","ПІВНІЧ"};
+    private static final String[] WEATHER={"ЯСНО","ТУМАН","ДОЩ"};
     private static final String VERT="attribute vec4 aPosition; uniform mat4 uMVP; void main(){ gl_Position=uMVP*aPosition; }";
     private static final String FRAG="precision mediump float; uniform vec4 uColor; void main(){ gl_FragColor=uColor; }";
     private static final float[] CUBE={
@@ -37,54 +37,76 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     @Override public void onSurfaceCreated(GL10 gl,EGLConfig config){
         program=GLES20.glCreateProgram();GLES20.glAttachShader(program,shader(GLES20.GL_VERTEX_SHADER,VERT));GLES20.glAttachShader(program,shader(GLES20.GL_FRAGMENT_SHADER,FRAG));GLES20.glLinkProgram(program);
         posHandle=GLES20.glGetAttribLocation(program,"aPosition");colorHandle=GLES20.glGetUniformLocation(program,"uColor");mvpHandle=GLES20.glGetUniformLocation(program,"uMVP");
-        GLES20.glEnable(GLES20.GL_DEPTH_TEST);GLES20.glClearColor(0.42f,0.68f,0.83f,1f);
+        GLES20.glEnable(GLES20.GL_DEPTH_TEST);setSky();
     }
-    @Override public void onSurfaceChanged(GL10 gl,int w,int h){width=w;height=Math.max(1,h);GLES20.glViewport(0,0,w,h);Matrix.perspectiveM(projection,0,58f,(float)w/height,0.1f,180f);}
+    private void setSky(){
+        if(weather==0)GLES20.glClearColor(0.42f,0.68f,0.83f,1f);
+        else if(weather==1)GLES20.glClearColor(0.48f,0.53f,0.53f,1f);
+        else GLES20.glClearColor(0.22f,0.31f,0.39f,1f);
+    }
+    @Override public void onSurfaceChanged(GL10 gl,int w,int h){GLES20.glViewport(0,0,w,h);Matrix.perspectiveM(projection,0,58f,(float)w/Math.max(1,h),0.1f,180f);}
     @Override public void onDrawFrame(GL10 gl){
         float dt=0.016f;time+=dt;
-        float speed=3.4f;
-        playerX+=(-moveX*(float)Math.sin(cameraAngle)+moveY*(float)Math.cos(cameraAngle))*speed*dt;
-        playerZ+=(-moveX*(float)Math.cos(cameraAngle)-moveY*(float)Math.sin(cameraAngle))*speed*dt;
+        playerX+=(-moveX*(float)Math.sin(cameraAngle)+moveY*(float)Math.cos(cameraAngle))*3.4f*dt;
+        playerZ+=(-moveX*(float)Math.cos(cameraAngle)-moveY*(float)Math.sin(cameraAngle))*3.4f*dt;
         playerX=Math.max(-29,Math.min(29,playerX));playerZ=Math.max(-29,Math.min(29,playerZ));
         float cx=playerX+(float)Math.sin(cameraAngle)*9f, cz=playerZ+(float)Math.cos(cameraAngle)*9f;
         Matrix.setLookAtM(view,0,cx,6.2f,cz,playerX,1.0f,playerZ,0,1,0);
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT|GLES20.GL_DEPTH_BUFFER_BIT);GLES20.glUseProgram(program);
         cube.position(0);GLES20.glVertexAttribPointer(posHandle,3,GLES20.GL_FLOAT,false,0,cube);GLES20.glEnableVertexAttribArray(posHandle);
-        // island base, shoreline and grass
+        // island, shore and central grassland
         box(0,-1.0f,0,76,1.2f,76,0.20f,0.34f,0.36f);
         box(0,-0.25f,0,65,0.45f,65,0.29f,0.48f,0.25f);
         box(0,0.0f,0,59,0.12f,59,0.36f,0.55f,0.28f);
-        // Greystone settlement
+        // Greystone central settlement
         building(-12,0,-13,7,5,6,0.48f,0.48f,0.45f);
         building(-3,0,-15,6,4,5,0.66f,0.55f,0.39f);
         building(9,0,-12,8,6,7,0.38f,0.42f,0.46f);
         building(15,0,4,5,3,6,0.55f,0.40f,0.30f);
         building(-15,0,12,6,4,5,0.43f,0.48f,0.40f);
-        // roads and lookout tower
+        // Sixteen districts around the island ring, each with a distinct landmark silhouette
+        float[][] sites={{0,-24},{9,-22},{18,-16},{24,-7},{24,5},{20,16},{10,23},{-3,24},{-14,20},{-23,12},{-25,0},{-22,-12},{-15,-20},{-7,-23},{5,13},{-8,7}};
+        for(int i=0;i<sites.length;i++){
+            float x=sites[i][0],z=sites[i][1];
+            float w=2.8f+(i%3)*0.8f,h=2.2f+(i%4)*0.75f,d=2.8f+(i%2)*1.0f;
+            float shade=0.34f+(i%4)*0.07f;
+            building(x,0,z,w,h,d,shade,0.39f+(i%3)*0.06f,0.30f+(i%2)*0.08f);
+            if(i%4==0)box(x, h+0.35f,z,1.0f,0.7f,1.0f,0.20f,0.23f,0.24f);
+        }
+        // three hidden underground bunker entrances
+        secret(-24,-23); secret(23,22); secret(-24,23);
+        // roads and observation tower
         box(0,0.08f,-4,2.3f,0.08f,34,0.35f,0.34f,0.29f);
         box(-1,0.08f,5,30,0.08f,2.1f,0.35f,0.34f,0.29f);
         box(21,1.7f,-19,1.1f,3.4f,1.1f,0.42f,0.39f,0.32f);
         box(21,3.6f,-19,3.0f,0.35f,3.0f,0.25f,0.28f,0.29f);
-        // scattered pines and rocks
+        // forest and rocks
         for(int i=0;i<28;i++){float a=i*2.399f;float r=12+(i%5)*4;float x=(float)Math.cos(a)*r,z=(float)Math.sin(a)*r;if(Math.abs(x-playerX)>2||Math.abs(z-playerZ)>2)tree(x,z,0.8f+(i%3)*0.18f);}
         for(int i=0;i<10;i++){float x=-25+(i*11%49),z=18-(i*13%42);box(x,0.42f,z,1.3f,0.8f,1.1f,0.42f,0.43f,0.39f);}
-        // player avatar with tactical outfit, boots, arms, head and helmet
-        float bob=(float)Math.sin(time*7)*0.035f;
-        human(playerX,playerZ,bob);
-        // supply crate
+        human(playerX,playerZ,(float)Math.sin(time*7)*0.035f);
+        // supply crate at the settlement
         box(6,0.45f,8,1.3f,0.9f,1.3f,0.62f,0.34f,0.16f);
         box(6,0.94f,8,1.35f,0.12f,1.35f,0.82f,0.67f,0.28f);
     }
+    private void secret(float x,float z){
+        box(x,0.45f,z,3.4f,0.9f,3.4f,0.18f,0.20f,0.19f);
+        box(x,0.96f,z,2.2f,0.12f,2.2f,0.08f,0.10f,0.10f);
+        box(x,1.2f,z+1.15f,1.2f,0.35f,0.18f,0.42f,0.35f,0.18f);
+    }
     private void human(float x,float z,float bob){
-        box(x,0.18f+bob,z,0.48f,0.34f,0.32f,0.12f,0.13f,0.14f); // boots
-        box(x-0.15f,0.62f+bob,z,0.22f,0.72f,0.25f,0.20f,0.24f,0.25f);
-        box(x+0.15f,0.62f+bob,z,0.22f,0.72f,0.25f,0.20f,0.24f,0.25f);
-        box(x,1.32f+bob,z,0.72f,0.92f,0.38f,0.18f,0.29f,0.24f); // tactical jacket
-        box(x-0.47f,1.35f+bob,z,0.22f,0.82f,0.24f,0.17f,0.25f,0.21f);
-        box(x+0.47f,1.35f+bob,z,0.22f,0.82f,0.24f,0.17f,0.25f,0.21f);
-        box(x,2.05f+bob,z,0.43f,0.43f,0.4f,0.72f,0.52f,0.38f); // face
-        box(x,2.30f+bob,z,0.48f,0.22f,0.45f,0.16f,0.19f,0.20f); // helmet
-        box(x,1.35f+bob,-0.0f+z-0.22f,0.22f,0.48f,0.08f,0.08f,0.10f,0.09f); // pack
+        float jacketR=outfit==0?0.18f:(outfit==1?0.34f:0.20f);
+        float jacketG=outfit==0?0.29f:(outfit==1?0.23f:0.29f);
+        float jacketB=outfit==0?0.24f:(outfit==1?0.18f:0.38f);
+        float pants=outfit==2?0.30f:0.20f;
+        box(x,0.18f+bob,z,0.48f,0.34f,0.32f,0.12f,0.13f,0.14f);
+        box(x-0.15f,0.62f+bob,z,0.22f,0.72f,0.25f,pants,pants+0.04f,pants+0.03f);
+        box(x+0.15f,0.62f+bob,z,0.22f,0.72f,0.25f,pants,pants+0.04f,pants+0.03f);
+        box(x,1.32f+bob,z,0.72f,0.92f,0.38f,jacketR,jacketG,jacketB);
+        box(x-0.47f,1.35f+bob,z,0.22f,0.82f,0.24f,jacketR*0.9f,jacketG*0.9f,jacketB*0.9f);
+        box(x+0.47f,1.35f+bob,z,0.22f,0.82f,0.24f,jacketR*0.9f,jacketG*0.9f,jacketB*0.9f);
+        box(x,2.05f+bob,z,0.43f,0.43f,0.4f,0.72f,0.52f,0.38f);
+        box(x,2.30f+bob,z,0.48f,0.22f,0.45f,0.16f,0.19f,0.20f);
+        box(x,1.35f+bob,z-0.22f,0.22f,0.48f,0.08f,0.08f,0.10f,0.09f);
     }
     private void tree(float x,float z,float s){
         box(x,0.75f*s,z,0.28f*s,1.5f*s,0.28f*s,0.30f,0.21f,0.12f);
@@ -106,4 +128,8 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     public void moveJoystick(float x,float y){float dx=x-joyX,dy=y-joyY;float len=(float)Math.sqrt(dx*dx+dy*dy);float max=85f;if(len>max){dx*=max/len;dy*=max/len;}moveX=dx/max;moveY=dy/max;}
     public void turnCamera(float dx){cameraAngle+=dx;}
     public void releaseTouch(){moveX=0;moveY=0;}
+    public void nextOutfit(){outfit=(outfit+1)%OUTFITS.length;}
+    public void nextWeather(){weather=(weather+1)%WEATHER.length;setSky();}
+    public String getOutfitName(){return OUTFITS[outfit];}
+    public String getWeatherName(){return WEATHER[weather];}
 }
