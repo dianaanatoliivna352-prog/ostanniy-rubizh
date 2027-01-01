@@ -161,10 +161,16 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         box(x,2.05f+bob,z,0.40f,0.42f,0.38f,0.64f,0.46f,0.33f);
         box(x,2.28f+bob,z,0.52f,0.24f,0.48f,0.16f,0.20f,0.16f);
         box(x,2.16f+bob,z-0.205f,0.34f,0.10f,0.04f,0.10f,0.14f,0.15f);
-        // Rifle held across the chest
-        box(x+0.24f,1.24f+bob,z-0.39f,0.12f,0.12f,0.72f,0.08f,0.09f,0.08f);
-        box(x+0.24f,1.24f+bob,z-0.78f,0.07f,0.07f,0.34f,0.05f,0.06f,0.05f);
-        box(x+0.24f,1.12f+bob,z-0.30f,0.10f,0.20f,0.12f,0.28f,0.25f,0.18f);
+        // Weapon model changes with the selected weapon
+        if(pistolEquipped){
+            box(x+0.24f,1.20f+bob,z-0.34f,0.12f,0.12f,0.30f,0.10f,0.11f,0.10f);
+            box(x+0.24f,1.08f+bob,z-0.28f,0.10f,0.22f,0.12f,0.24f,0.23f,0.19f);
+            box(x+0.24f,1.27f+bob,z-0.49f,0.07f,0.07f,0.16f,0.05f,0.06f,0.05f);
+        }else{
+            box(x+0.24f,1.24f+bob,z-0.39f,0.12f,0.12f,0.72f,0.08f,0.09f,0.08f);
+            box(x+0.24f,1.24f+bob,z-0.78f,0.07f,0.07f,0.34f,0.05f,0.06f,0.05f);
+            box(x+0.24f,1.12f+bob,z-0.30f,0.10f,0.20f,0.12f,0.28f,0.25f,0.18f);
+        }
     }
     private void tree(float x,float z,float s){
         box(x,0.75f*s,z,0.28f*s,1.5f*s,0.28f*s,0.30f,0.21f,0.12f);
@@ -248,7 +254,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     private int countLootDrops(){int count=0;for(boolean available:lootDropAvailable)if(available)count++;return count;}
 
     public void reload(){if(pistolEquipped){if(pistolAmmo<12 && pistolReserve>0){int needed=12-pistolAmmo;int loaded=Math.min(needed,pistolReserve);pistolAmmo+=loaded;pistolReserve-=loaded;}}else if(ammo<30 && reserveAmmo>0){int needed=30-ammo;int loaded=Math.min(needed,reserveAmmo);ammo+=loaded;reserveAmmo-=loaded;}}
-    public String getHudStats(){int alive=0;for(boolean a:enemyAlive)if(a)alive++;String state=health==0?"ПОРАЗКА":(alive==0?"РАЙОН ЗАЧИЩЕНО • НАСТУПНА ХВИЛЯ ЗА "+Math.max(0,(int)Math.ceil(5f-waveBreak))+" С":"");return "ЗБРОЯ "+getWeaponName()+"  |  ХВИЛЯ "+wave+"  |  ЗДОРОВ’Я "+health+"%  |  БРОНЯ "+armor+"  |  НАБОЇ "+ammo+"/"+reserveAmmo+"  |  АПТЕЧКИ "+medkits+"  |  УСУНЕНО "+kills+"  |  ЦІЛІ "+alive+(state.isEmpty()?"":"  |  "+state);}
+    public String getHudStats(){int alive=0;for(boolean a:enemyAlive)if(a)alive++;String state=health==0?"ПОРАЗКА":(alive==0?"РАЙОН ЗАЧИЩЕНО • НАСТУПНА ХВИЛЯ ЗА "+Math.max(0,(int)Math.ceil(5f-waveBreak))+" С":"");return "ЗБРОЯ "+getWeaponName()+"  |  ХВИЛЯ "+wave+"  |  ЗДОРОВ’Я "+health+"%  |  БРОНЯ "+armor+"  |  НАБОЇ "+getCurrentAmmo()+"/"+getCurrentReserve()+"  |  АПТЕЧКИ "+medkits+"  |  УСУНЕНО "+kills+"  |  ЦІЛІ "+alive+(state.isEmpty()?"":"  |  "+state);}
     public void useMedkit(){if(medkits>0 && health>0 && health<100){medkits--;health=Math.min(100,health+40);}}
     public int getMedkits(){return medkits;}
     public int getAmmo(){return ammo;}
