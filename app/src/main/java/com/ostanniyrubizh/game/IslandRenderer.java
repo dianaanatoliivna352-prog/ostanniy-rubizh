@@ -22,6 +22,8 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     private final int[] enemyHealth={100,100,100,100,100,100,100,100};
     private final float[] lootDropX=new float[8], lootDropZ=new float[8];
     private final boolean[] lootDropAvailable=new boolean[8];
+    // 0 — боєприпаси гвинтівки, 1 — аптечка, 2 — боєприпаси пістолета
+    private final int[] lootDropType=new int[8];
     private final float[] botFireClock=new float[8];
     // 0 — слабкий розвідник з пістолетом, 1 — новачок з дешевим автоматом, 2 — неточний стрілець
     private final int[] botType={0,1,2,1,0,2,1,0};
@@ -69,7 +71,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         int activeEnemies=0;
         for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){activeEnemies++;int type=botType[i];float dx=playerX-enemyX[i],dz=playerZ-enemyZ[i];float dist=(float)Math.sqrt(dx*dx+dz*dz);float preferred=type==0?4.5f:(type==1?6.5f:8.0f);float speed=(type==0?0.48f:(type==1?0.38f:0.30f));float dir=dist>preferred+1.5f?1f:(dist<preferred-1.5f?-0.45f:0f);if(dist>0.01f){enemyX[i]+=dx/dist*speed*dir*dt;enemyZ[i]+=dz/dist*speed*dir*dt;}float range=type==0?6f:(type==1?8f:10f);if(dist<range && health>0){botFireClock[i]+=dt;float cooldown=type==0?4.2f:(type==1?3.6f:4.8f);if(botFireClock[i]>=cooldown){float aim=(float)Math.sin(time*1.7f+i*2.31f);if(aim>0.15f){int hit=(type==1?2:1);if(armor>0){int absorbed=Math.min(armor,hit);armor-=absorbed;hit-=absorbed;}health=Math.max(0,health-hit);}botFireClock[i]=0;}}}}
         if(activeEnemies==0 && health>0){waveBreak+=dt;if(waveBreak>=5f){wave++;waveBreak=0;for(int i=0;i<enemyAlive.length;i++){enemyAlive[i]=true;float angle=(float)(i*Math.PI/2+wave*0.55);enemyX[i]=playerX+(float)Math.cos(angle)*(12+wave%3*2);enemyZ[i]=playerZ+(float)Math.sin(angle)*(12+wave%3*2);}}}else waveBreak=0;
-        if(bulletLife>0){bulletX-=(float)Math.sin(cameraAngle)*12f*dt;bulletZ-=(float)Math.cos(cameraAngle)*12f*dt;bulletLife-=dt;for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){float dx=bulletX-enemyX[i],dz=bulletZ-enemyZ[i];if(dx*dx+dz*dz<1.8f){enemyHealth[i]=Math.max(0,enemyHealth[i]-bulletDamage);if(enemyHealth[i]==0){enemyAlive[i]=false;kills++;lootDropX[i]=enemyX[i];lootDropZ[i]=enemyZ[i];lootDropAvailable[i]=true;}bulletLife=0;break;}}}}
+        if(bulletLife>0){bulletX-=(float)Math.sin(cameraAngle)*12f*dt;bulletZ-=(float)Math.cos(cameraAngle)*12f*dt;bulletLife-=dt;for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){float dx=bulletX-enemyX[i],dz=bulletZ-enemyZ[i];if(dx*dx+dz*dz<1.8f){enemyHealth[i]=Math.max(0,enemyHealth[i]-bulletDamage);if(enemyHealth[i]==0){enemyAlive[i]=false;kills++;lootDropX[i]=enemyX[i];lootDropZ[i]=enemyZ[i];lootDropType[i]=i%3;lootDropAvailable[i]=true;}bulletLife=0;break;}}}}
         float cx=playerX+(float)Math.sin(cameraAngle)*7f, cz=playerZ+(float)Math.cos(cameraAngle)*7f;
         Matrix.setLookAtM(view,0,cx,4.8f,cz,playerX,1.15f,playerZ,0,1,0);
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT|GLES20.GL_DEPTH_BUFFER_BIT);GLES20.glUseProgram(program);
@@ -104,7 +106,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         for(int i=0;i<28;i++){float a=i*2.399f;float r=12+(i%5)*4;float x=(float)Math.cos(a)*r,z=(float)Math.sin(a)*r;if(Math.abs(x-playerX)>2||Math.abs(z-playerZ)>2)tree(x,z,0.8f+(i%3)*0.18f);}
         for(int i=0;i<10;i++){float x=-25+(i*11%49),z=18-(i*13%42);box(x,0.42f,z,1.3f,0.8f,1.1f,0.42f,0.43f,0.39f);}
         human(playerX,playerZ,(float)Math.sin(time*7)*0.035f);
-        for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){enemy(enemyX[i],enemyZ[i],botType[i]);box(enemyX[i],2.58f,enemyZ[i],0.82f,0.09f,0.10f,0.18f,0.08f,0.07f);box(enemyX[i]-0.41f+(0.82f*enemyHealth[i]/100f)/2f,2.59f,enemyZ[i]-0.01f,0.82f*enemyHealth[i]/100f,0.07f,0.11f,0.24f,0.66f,0.28f);}if(lootDropAvailable[i]){box(lootDropX[i],0.35f,lootDropZ[i],0.65f,0.48f,0.65f,0.18f,0.42f,0.22f);box(lootDropX[i],0.61f,lootDropZ[i],0.42f,0.08f,0.42f,0.68f,0.72f,0.48f);}}
+        for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){enemy(enemyX[i],enemyZ[i],botType[i]);box(enemyX[i],2.58f,enemyZ[i],0.82f,0.09f,0.10f,0.18f,0.08f,0.07f);box(enemyX[i]-0.41f+(0.82f*enemyHealth[i]/100f)/2f,2.59f,enemyZ[i]-0.01f,0.82f*enemyHealth[i]/100f,0.07f,0.11f,0.24f,0.66f,0.28f);}if(lootDropAvailable[i]){float lr=lootDropType[i]==0?0.18f:(lootDropType[i]==1?0.62f:0.18f);float lg=lootDropType[i]==0?0.42f:(lootDropType[i]==1?0.18f:0.28f);float lb=lootDropType[i]==0?0.22f:(lootDropType[i]==1?0.16f:0.62f);box(lootDropX[i],0.35f,lootDropZ[i],0.65f,0.48f,0.65f,lr,lg,lb);box(lootDropX[i],0.61f,lootDropZ[i],0.42f,0.08f,0.42f,0.68f,0.72f,0.48f);}}
         if(bulletLife>0)box(bulletX,1.35f,bulletZ,0.16f,0.16f,0.55f,1f,0.75f,0.18f);
         // visible supply crate with medical marking
         if(supplyAvailable){
@@ -204,12 +206,12 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     public int getCurrentAmmo(){return pistolEquipped?pistolAmmo:ammo;}
     public int getCurrentReserve(){return pistolEquipped?pistolReserve:reserveAmmo;}
     public void collectSupply(){
-        for(int i=0;i<lootDropAvailable.length;i++){if(lootDropAvailable[i]){float lx=playerX-lootDropX[i],lz=playerZ-lootDropZ[i];if(lx*lx+lz*lz<=9f){reserveAmmo+=12;armor=Math.min(100,armor+10);lootDropAvailable[i]=false;lootMessage="ЗІБРАНО З ВОРОГА: +12 НАБОЇВ, +10 БРОНІ";return;}}}
+        for(int i=0;i<lootDropAvailable.length;i++){if(lootDropAvailable[i]){float lx=playerX-lootDropX[i],lz=playerZ-lootDropZ[i];if(lx*lx+lz*lz<=9f){if(lootDropType[i]==0){reserveAmmo+=12;armor=Math.min(100,armor+10);lootMessage="ЗДОБИЧ: +12 НАБОЇВ ГВИНТІВКИ, +10 БРОНІ";}else if(lootDropType[i]==1){medkits++;lootMessage="ЗДОБИЧ: +1 АПТЕЧКА";}else{pistolReserve+=8;lootMessage="ЗДОБИЧ: +8 НАБОЇВ ПІСТОЛЕТА";}lootDropAvailable[i]=false;return;}}}
         float dx=playerX-6f,dz=playerZ-8f;
         if(!supplyAvailable){lootMessage="ЯЩИК ВЖЕ ПОРОЖНІЙ";return;}
         if(dx*dx+dz*dz>16f){lootMessage="ПІДІЙДИ БЛИЖЧЕ ДО ЯЩИКА";return;}
-        reserveAmmo+=30;medkits+=1;armor=Math.min(100,armor+25);
-        supplyAvailable=false;lootMessage="ЗІБРАНО: +30 НАБОЇВ, +1 АПТЕЧКА, +25 БРОНІ";
+        reserveAmmo+=30;pistolReserve+=8;medkits+=1;armor=Math.min(100,armor+25);
+        supplyAvailable=false;lootMessage="ЗІБРАНО: +30 НАБОЇВ, +8 ДЛЯ ПІСТОЛЕТА, +1 АПТЕЧКА, +25 БРОНІ";
     }
     public String getInventoryText(){
         return "      РЮКЗАК / СПОРЯДЖЕННЯ\n"
