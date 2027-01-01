@@ -20,7 +20,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     private final float[] enemyZ={8f,13f,-16f,-8f,-18f,16f,25f,-25f};
     private final boolean[] enemyAlive={true,true,true,true,true,true,true,true};
     private final float[] botFireClock=new float[8];
-    // 0 — розвідник, 1 — штурмовик, 2 — снайпер
+    // 0 — слабкий розвідник з пістолетом, 1 — новачок з дешевим автоматом, 2 — неточний стрілець
     private final int[] botType={0,1,2,1,0,2,1,0};
     private float bulletX=0,bulletZ=0,bulletLife=0;
     private int ammo=12,reserveAmmo=60,kills=0,health=100,armor=50,medkits=2,wave=1;
@@ -63,7 +63,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         playerZ+=(-moveX*(float)Math.cos(cameraAngle)-moveY*(float)Math.sin(cameraAngle))*3.4f*dt;
         playerX=Math.max(-29,Math.min(29,playerX));playerZ=Math.max(-29,Math.min(29,playerZ));
         int activeEnemies=0;
-        for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){activeEnemies++;int type=botType[i];float dx=playerX-enemyX[i],dz=playerZ-enemyZ[i];float dist=(float)Math.sqrt(dx*dx+dz*dz);float preferred=type==0?2.8f:(type==1?6.5f:18f);float speed=(type==0?0.82f:(type==1?0.52f:0.30f))+Math.min(wave,8)*0.025f;float dir=dist>preferred+1f?1f:(dist<preferred-1f?-0.75f:0f);if(dist>0.01f){enemyX[i]+=dx/dist*speed*dir*dt;enemyZ[i]+=dz/dist*speed*dir*dt;}float range=type==0?8f:(type==1?14f:27f);if(dist<range && health>0){botFireClock[i]+=dt;float cooldown=type==0?2.8f:(type==1?2.0f:3.8f);if(botFireClock[i]>=cooldown){int hit=(type==0?2:(type==1?3:7))+(wave>3?1:0);if(armor>0){int absorbed=Math.min(armor,hit);armor-=absorbed;hit-=absorbed;}health=Math.max(0,health-hit);botFireClock[i]=0;}}}}
+        for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){activeEnemies++;int type=botType[i];float dx=playerX-enemyX[i],dz=playerZ-enemyZ[i];float dist=(float)Math.sqrt(dx*dx+dz*dz);float preferred=type==0?4.5f:(type==1?6.5f:8.0f);float speed=(type==0?0.48f:(type==1?0.38f:0.30f));float dir=dist>preferred+1.5f?1f:(dist<preferred-1.5f?-0.45f:0f);if(dist>0.01f){enemyX[i]+=dx/dist*speed*dir*dt;enemyZ[i]+=dz/dist*speed*dir*dt;}float range=type==0?6f:(type==1?8f:10f);if(dist<range && health>0){botFireClock[i]+=dt;float cooldown=type==0?4.2f:(type==1?3.6f:4.8f);if(botFireClock[i]>=cooldown){float aim=(float)Math.sin(time*1.7f+i*2.31f);if(aim>0.15f){int hit=(type==1?2:1);if(armor>0){int absorbed=Math.min(armor,hit);armor-=absorbed;hit-=absorbed;}health=Math.max(0,health-hit);}botFireClock[i]=0;}}}}
         if(activeEnemies==0 && health>0){waveBreak+=dt;if(waveBreak>=5f){wave++;waveBreak=0;for(int i=0;i<enemyAlive.length;i++){enemyAlive[i]=true;float angle=(float)(i*Math.PI/2+wave*0.55);enemyX[i]=playerX+(float)Math.cos(angle)*(12+wave%3*2);enemyZ[i]=playerZ+(float)Math.sin(angle)*(12+wave%3*2);}}}else waveBreak=0;
         if(bulletLife>0){bulletX-=(float)Math.sin(cameraAngle)*12f*dt;bulletZ-=(float)Math.cos(cameraAngle)*12f*dt;bulletLife-=dt;for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){float dx=bulletX-enemyX[i],dz=bulletZ-enemyZ[i];if(dx*dx+dz*dz<1.8f){enemyAlive[i]=false;kills++;bulletLife=0;break;}}}}
         float cx=playerX+(float)Math.sin(cameraAngle)*7f, cz=playerZ+(float)Math.cos(cameraAngle)*7f;
@@ -127,7 +127,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         box(x+0.47f,1.35f,z,0.22f,0.82f,0.24f,r*0.8f,g*0.8f,b*0.8f);
         box(x,2.05f,z,0.43f,0.43f,0.4f,0.64f,0.43f,0.31f);
         box(x,2.30f,z,0.48f,0.22f,0.45f,type==2?0.08f:0.12f,type==2?0.18f:0.12f,type==2?0.42f:0.13f);
-        if(type==2)box(x+0.42f,1.42f,z-0.25f,0.10f,0.10f,0.95f,0.08f,0.09f,0.10f);
+        if(type==0)box(x+0.42f,1.42f,z-0.25f,0.08f,0.08f,0.38f,0.08f,0.09f,0.10f);
     }
     private void human(float x,float z,float bob){
         float jacketR=outfit==0?0.18f:(outfit==1?0.34f:0.20f);
