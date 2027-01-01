@@ -229,6 +229,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
             + "[4] РЕСУРСИ\n"
             + "    Ящик Greystone: "+(supplyAvailable?"не обшукано":"порожній")+"\n"
             + "    Трофейні пакети: "+countLootDrops()+"\n"
+            + "    Набої пістолета: "+pistolReserve+"\n"
             + "━━━━━━━━━━━━━━━━━━━━";
     }
     public String getMapText(){
