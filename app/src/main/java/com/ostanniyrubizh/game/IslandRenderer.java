@@ -16,6 +16,11 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     private volatile float moveX=0, moveY=0, cameraAngle=0;
     private volatile float joyX, joyY;
     private float playerX=0, playerZ=0, time=0;
+    private final float[] enemyX={-8f,12f,18f,-19f};
+    private final float[] enemyZ={8f,13f,-16f,-8f};
+    private final boolean[] enemyAlive={true,true,true,true};
+    private float bulletX=0,bulletZ=0,bulletLife=0;
+    private int ammo=12,kills=0;
     private volatile int outfit=0, weather=0;
     private static final String[] OUTFITS={"РОЗВІДНИК","ШТУРМОВИК","ПІВНІЧ"};
     private static final String[] WEATHER={"ЯСНО","ТУМАН","ДОЩ"};
@@ -50,6 +55,8 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         playerX+=(-moveX*(float)Math.sin(cameraAngle)+moveY*(float)Math.cos(cameraAngle))*3.4f*dt;
         playerZ+=(-moveX*(float)Math.cos(cameraAngle)-moveY*(float)Math.sin(cameraAngle))*3.4f*dt;
         playerX=Math.max(-29,Math.min(29,playerX));playerZ=Math.max(-29,Math.min(29,playerZ));
+        for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){float dx=playerX-enemyX[i],dz=playerZ-enemyZ[i];float dist=(float)Math.sqrt(dx*dx+dz*dz);if(dist>1.8f){enemyX[i]+=dx/dist*0.42f*dt;enemyZ[i]+=dz/dist*0.42f*dt;}}}
+        if(bulletLife>0){bulletX+=(float)Math.sin(cameraAngle)*12f*dt;bulletZ+=(float)Math.cos(cameraAngle)*12f*dt;bulletLife-=dt;for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){float dx=bulletX-enemyX[i],dz=bulletZ-enemyZ[i];if(dx*dx+dz*dz<1.8f){enemyAlive[i]=false;kills++;bulletLife=0;break;}}}}
         float cx=playerX+(float)Math.sin(cameraAngle)*9f, cz=playerZ+(float)Math.cos(cameraAngle)*9f;
         Matrix.setLookAtM(view,0,cx,6.2f,cz,playerX,1.0f,playerZ,0,1,0);
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT|GLES20.GL_DEPTH_BUFFER_BIT);GLES20.glUseProgram(program);
@@ -84,6 +91,8 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         for(int i=0;i<28;i++){float a=i*2.399f;float r=12+(i%5)*4;float x=(float)Math.cos(a)*r,z=(float)Math.sin(a)*r;if(Math.abs(x-playerX)>2||Math.abs(z-playerZ)>2)tree(x,z,0.8f+(i%3)*0.18f);}
         for(int i=0;i<10;i++){float x=-25+(i*11%49),z=18-(i*13%42);box(x,0.42f,z,1.3f,0.8f,1.1f,0.42f,0.43f,0.39f);}
         human(playerX,playerZ,(float)Math.sin(time*7)*0.035f);
+        for(int i=0;i<enemyX.length;i++)if(enemyAlive[i])enemy(enemyX[i],enemyZ[i]);
+        if(bulletLife>0)box(bulletX,1.35f,bulletZ,0.16f,0.16f,0.55f,1f,0.75f,0.18f);
         // supply crate at the settlement
         box(6,0.45f,8,1.3f,0.9f,1.3f,0.62f,0.34f,0.16f);
         box(6,0.94f,8,1.35f,0.12f,1.35f,0.82f,0.67f,0.28f);
@@ -92,6 +101,16 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         box(x,0.45f,z,3.4f,0.9f,3.4f,0.18f,0.20f,0.19f);
         box(x,0.96f,z,2.2f,0.12f,2.2f,0.08f,0.10f,0.10f);
         box(x,1.2f,z+1.15f,1.2f,0.35f,0.18f,0.42f,0.35f,0.18f);
+    }
+    private void enemy(float x,float z){
+        box(x,0.18f,z,0.48f,0.34f,0.32f,0.10f,0.10f,0.11f);
+        box(x-0.15f,0.62f,z,0.22f,0.72f,0.25f,0.25f,0.18f,0.16f);
+        box(x+0.15f,0.62f,z,0.22f,0.72f,0.25f,0.25f,0.18f,0.16f);
+        box(x,1.32f,z,0.72f,0.92f,0.38f,0.40f,0.16f,0.14f);
+        box(x-0.47f,1.35f,z,0.22f,0.82f,0.24f,0.32f,0.14f,0.12f);
+        box(x+0.47f,1.35f,z,0.22f,0.82f,0.24f,0.32f,0.14f,0.12f);
+        box(x,2.05f,z,0.43f,0.43f,0.4f,0.64f,0.43f,0.31f);
+        box(x,2.30f,z,0.48f,0.22f,0.45f,0.12f,0.12f,0.13f);
     }
     private void human(float x,float z,float bob){
         float jacketR=outfit==0?0.18f:(outfit==1?0.34f:0.20f);
@@ -124,6 +143,8 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         GLES20.glUniformMatrix4fv(mvpHandle,1,false,out,0);GLES20.glUniform4f(colorHandle,r,g,b,1f);
         GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,36);
     }
+    public void fire(){if(ammo>0 && bulletLife<=0){ammo--;bulletX=playerX;bulletZ=playerZ;bulletLife=1.8f;}}
+    public String getHudStats(){int alive=0;for(boolean a:enemyAlive)if(a)alive++;return "БОЄПРИПАСИ "+ammo+"  |  УСУНЕНО "+kills+"  |  ЦІЛІ "+alive;}
     public void setJoystick(float x,float y){joyX=x;joyY=y;moveX=0;moveY=0;}
     public void moveJoystick(float x,float y){float dx=x-joyX,dy=y-joyY;float len=(float)Math.sqrt(dx*dx+dy*dy);float max=85f;if(len>max){dx*=max/len;dy*=max/len;}moveX=dx/max;moveY=dy/max;}
     public void turnCamera(float dx){cameraAngle+=dx;}
