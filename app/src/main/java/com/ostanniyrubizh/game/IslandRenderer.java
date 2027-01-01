@@ -20,7 +20,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     private final float[] enemyZ={8f,13f,-16f,-8f};
     private final boolean[] enemyAlive={true,true,true,true};
     private float bulletX=0,bulletZ=0,bulletLife=0;
-    private int ammo=12,kills=0;
+    private int ammo=12,kills=0,health=100,medkits=2;\n    private float damageClock=0;
     private volatile int outfit=0, weather=0;
     private static final String[] OUTFITS={"РОЗВІДНИК","ШТУРМОВИК","ПІВНІЧ"};
     private static final String[] WEATHER={"ЯСНО","ТУМАН","ДОЩ"};
@@ -55,7 +55,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         playerX+=(-moveX*(float)Math.sin(cameraAngle)+moveY*(float)Math.cos(cameraAngle))*3.4f*dt;
         playerZ+=(-moveX*(float)Math.cos(cameraAngle)-moveY*(float)Math.sin(cameraAngle))*3.4f*dt;
         playerX=Math.max(-29,Math.min(29,playerX));playerZ=Math.max(-29,Math.min(29,playerZ));
-        for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){float dx=playerX-enemyX[i],dz=playerZ-enemyZ[i];float dist=(float)Math.sqrt(dx*dx+dz*dz);if(dist>1.8f){enemyX[i]+=dx/dist*0.42f*dt;enemyZ[i]+=dz/dist*0.42f*dt;}}}
+        for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){float dx=playerX-enemyX[i],dz=playerZ-enemyZ[i];float dist=(float)Math.sqrt(dx*dx+dz*dz);if(dist>1.8f){enemyX[i]+=dx/dist*0.42f*dt;enemyZ[i]+=dz/dist*0.42f*dt;}else if(health>0){damageClock+=dt;if(damageClock>=0.65f){health=Math.max(0,health-7);damageClock=0;}}}}
         if(bulletLife>0){bulletX+=(float)Math.sin(cameraAngle)*12f*dt;bulletZ+=(float)Math.cos(cameraAngle)*12f*dt;bulletLife-=dt;for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){float dx=bulletX-enemyX[i],dz=bulletZ-enemyZ[i];if(dx*dx+dz*dz<1.8f){enemyAlive[i]=false;kills++;bulletLife=0;break;}}}}
         float cx=playerX+(float)Math.sin(cameraAngle)*9f, cz=playerZ+(float)Math.cos(cameraAngle)*9f;
         Matrix.setLookAtM(view,0,cx,6.2f,cz,playerX,1.0f,playerZ,0,1,0);
@@ -144,7 +144,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,36);
     }
     public void fire(){if(ammo>0 && bulletLife<=0){ammo--;bulletX=playerX;bulletZ=playerZ;bulletLife=1.8f;}}
-    public String getHudStats(){int alive=0;for(boolean a:enemyAlive)if(a)alive++;return "БОЄПРИПАСИ "+ammo+"  |  УСУНЕНО "+kills+"  |  ЦІЛІ "+alive;}
+    public String getHudStats(){int alive=0;for(boolean a:enemyAlive)if(a)alive++;return "ЗДОРОВ’Я "+health+"%  |  НАБОЇ "+ammo+"  |  УСУНЕНО "+kills+"  |  ЦІЛІ "+alive+(health==0?"  |  ПОРАЗКА":"");}\n    public void useMedkit(){if(medkits>0 && health>0 && health<100){medkits--;health=Math.min(100,health+40);}}\n    public int getMedkits(){return medkits;}
     public void setJoystick(float x,float y){joyX=x;joyY=y;moveX=0;moveY=0;}
     public void moveJoystick(float x,float y){float dx=x-joyX,dy=y-joyY;float len=(float)Math.sqrt(dx*dx+dy*dy);float max=85f;if(len>max){dx*=max/len;dy*=max/len;}moveX=dx/max;moveY=dy/max;}
     public void turnCamera(float dx){cameraAngle+=dx;}
