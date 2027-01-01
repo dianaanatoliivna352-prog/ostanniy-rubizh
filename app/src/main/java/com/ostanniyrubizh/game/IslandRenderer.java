@@ -21,6 +21,8 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     private final boolean[] enemyAlive={true,true,true,true};
     private float bulletX=0,bulletZ=0,bulletLife=0;
     private int ammo=12,reserveAmmo=60,kills=0,health=100,armor=50,medkits=2;
+    private boolean supplyAvailable=true;
+    private String lootMessage="ЗНАЙДИ ЯЩИК У GREYSTONE";
     private float damageClock=0;
     private volatile int outfit=0, weather=0;
     private static final String[] OUTFITS={"РОЗВІДНИК","ШТУРМОВИК","ПІВНІЧ"};
@@ -94,9 +96,13 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         human(playerX,playerZ,(float)Math.sin(time*7)*0.035f);
         for(int i=0;i<enemyX.length;i++)if(enemyAlive[i])enemy(enemyX[i],enemyZ[i]);
         if(bulletLife>0)box(bulletX,1.35f,bulletZ,0.16f,0.16f,0.55f,1f,0.75f,0.18f);
-        // supply crate at the settlement
-        box(6,0.45f,8,1.3f,0.9f,1.3f,0.62f,0.34f,0.16f);
-        box(6,0.94f,8,1.35f,0.12f,1.35f,0.82f,0.67f,0.28f);
+        // visible supply crate with medical marking
+        if(supplyAvailable){
+            box(6,0.45f,8,1.3f,0.9f,1.3f,0.62f,0.34f,0.16f);
+            box(6,0.94f,8,1.35f,0.12f,1.35f,0.82f,0.67f,0.28f);
+            box(6,1.02f,7.31f,0.18f,0.04f,0.04f,0.80f,0.12f,0.10f);
+            box(6,1.02f,7.31f,0.04f,0.04f,0.28f,0.80f,0.12f,0.10f);
+        }
     }
     private void secret(float x,float z){
         box(x,0.45f,z,3.4f,0.9f,3.4f,0.18f,0.20f,0.19f);
@@ -163,8 +169,17 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,36);
     }
     public void fire(){if(ammo>0 && bulletLife<=0){ammo--;bulletX=playerX;bulletZ=playerZ;bulletLife=1.8f;}}
+    public void collectSupply(){
+        float dx=playerX-6f,dz=playerZ-8f;
+        if(!supplyAvailable){lootMessage="ЯЩИК ВЖЕ ПОРОЖНІЙ";return;}
+        if(dx*dx+dz*dz>16f){lootMessage="ПІДІЙДИ БЛИЖЧЕ ДО ЯЩИКА";return;}
+        reserveAmmo+=30;medkits+=1;armor=Math.min(100,armor+25);
+        supplyAvailable=false;lootMessage="ЗІБРАНО: +30 НАБОЇВ, +1 АПТЕЧКА, +25 БРОНІ";
+    }
+    public String getLootMessage(){return lootMessage;}
+
     public void reload(){if(ammo<30 && reserveAmmo>0){int needed=30-ammo;int loaded=Math.min(needed,reserveAmmo);ammo+=loaded;reserveAmmo-=loaded;}}
-    public String getHudStats(){int alive=0;for(boolean a:enemyAlive)if(a)alive++;return "ЗДОРОВ’Я "+health+"%  |  БРОНЯ "+armor+"  |  НАБОЇ "+ammo+"/"+reserveAmmo+"  |  УСУНЕНО "+kills+"  |  ЦІЛІ "+alive+(health==0?"  |  ПОРАЗКА":"");}
+    public String getHudStats(){int alive=0;for(boolean a:enemyAlive)if(a)alive++;return "ЗДОРОВ’Я "+health+"%  |  БРОНЯ "+armor+"  |  НАБОЇ "+ammo+"/"+reserveAmmo+"  |  АПТЕЧКИ "+medkits+"  |  УСУНЕНО "+kills+"  |  ЦІЛІ "+alive+(health==0?"  |  ПОРАЗКА":"");}
     public void useMedkit(){if(medkits>0 && health>0 && health<100){medkits--;health=Math.min(100,health+40);}}
     public int getMedkits(){return medkits;}
     public void setJoystick(float x,float y){joyX=x;joyY=y;moveX=0;moveY=0;}
