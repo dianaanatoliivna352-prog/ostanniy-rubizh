@@ -75,6 +75,15 @@ public class MainActivity extends Activity {
             if (open) inventoryPanel.setText(game.renderer.getInventoryText());
         });
         controls.addView(inventoryLabel);
+        TextView restartLabel = makeButton("ПОЧАТИ ЗАНОВО");
+        restartLabel.setOnClickListener(v -> {
+            game.renderer.restart();
+            lootLabel.setText("ОБШУКАТИ ЯЩИК");
+            medkitLabel.setText("АПТЕЧКА  •  +40");
+            inventoryPanel.setVisibility(View.GONE);
+            inventoryLabel.setText("ІНВЕНТАР");
+        });
+        controls.addView(restartLabel);
         inventoryPanel = new TextView(this);
         inventoryPanel.setTextColor(Color.WHITE);
         inventoryPanel.setTextSize(15);
