@@ -58,8 +58,8 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         playerX=Math.max(-29,Math.min(29,playerX));playerZ=Math.max(-29,Math.min(29,playerZ));
         for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){float dx=playerX-enemyX[i],dz=playerZ-enemyZ[i];float dist=(float)Math.sqrt(dx*dx+dz*dz);if(dist>1.8f){enemyX[i]+=dx/dist*0.42f*dt;enemyZ[i]+=dz/dist*0.42f*dt;}else if(health>0){damageClock+=dt;if(damageClock>=0.65f){int hit=7; if(armor>0){int absorbed=Math.min(armor,5);armor-=absorbed;hit-=absorbed;} health=Math.max(0,health-hit);damageClock=0;}}}}
         if(bulletLife>0){bulletX+=(float)Math.sin(cameraAngle)*12f*dt;bulletZ+=(float)Math.cos(cameraAngle)*12f*dt;bulletLife-=dt;for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){float dx=bulletX-enemyX[i],dz=bulletZ-enemyZ[i];if(dx*dx+dz*dz<1.8f){enemyAlive[i]=false;kills++;bulletLife=0;break;}}}}
-        float cx=playerX+(float)Math.sin(cameraAngle)*9f, cz=playerZ+(float)Math.cos(cameraAngle)*9f;
-        Matrix.setLookAtM(view,0,cx,6.2f,cz,playerX,1.0f,playerZ,0,1,0);
+        float cx=playerX+(float)Math.sin(cameraAngle)*7f, cz=playerZ+(float)Math.cos(cameraAngle)*7f;
+        Matrix.setLookAtM(view,0,cx,4.8f,cz,playerX,1.15f,playerZ,0,1,0);
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT|GLES20.GL_DEPTH_BUFFER_BIT);GLES20.glUseProgram(program);
         cube.position(0);GLES20.glVertexAttribPointer(posHandle,3,GLES20.GL_FLOAT,false,0,cube);GLES20.glEnableVertexAttribArray(posHandle);
         // island, shore and central grassland
@@ -116,18 +116,35 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     private void human(float x,float z,float bob){
         float jacketR=outfit==0?0.18f:(outfit==1?0.34f:0.20f);
         float jacketG=outfit==0?0.29f:(outfit==1?0.23f:0.29f);
-        float jacketB=outfit==0?0.24f:(outfit==1?0.18f:0.38f);
+        float jacketB=outfit==2?0.38f:(outfit==1?0.18f:0.24f);
         float pants=outfit==2?0.30f:0.20f;
-        box(x,0.18f+bob,z,0.48f,0.34f,0.32f,0.12f,0.13f,0.14f);
-        box(x-0.15f,0.62f+bob,z,0.22f,0.72f,0.25f,pants,pants+0.04f,pants+0.03f);
-        box(x+0.15f,0.62f+bob,z,0.22f,0.72f,0.25f,pants,pants+0.04f,pants+0.03f);
-        box(x,1.32f+bob,z,0.72f,0.92f,0.38f,jacketR,jacketG,jacketB);
-        if(armor>0)box(x,1.42f+bob,z-0.205f,0.78f,0.55f,0.08f,0.24f,0.28f,0.30f);
-        box(x-0.47f,1.35f+bob,z,0.22f,0.82f,0.24f,jacketR*0.9f,jacketG*0.9f,jacketB*0.9f);
-        box(x+0.47f,1.35f+bob,z,0.22f,0.82f,0.24f,jacketR*0.9f,jacketG*0.9f,jacketB*0.9f);
-        box(x,2.05f+bob,z,0.43f,0.43f,0.4f,0.72f,0.52f,0.38f);
-        box(x,2.30f+bob,z,0.48f,0.22f,0.45f,0.16f,0.19f,0.20f);
-        box(x,1.35f+bob,z-0.22f,0.22f,0.48f,0.08f,0.08f,0.10f,0.09f);
+        // Boots, articulated legs and knee pads
+        box(x-0.16f,0.18f+bob,z-0.04f,0.25f,0.30f,0.38f,0.08f,0.09f,0.09f);
+        box(x+0.16f,0.18f+bob,z-0.04f,0.25f,0.30f,0.38f,0.08f,0.09f,0.09f);
+        box(x-0.15f,0.60f+bob,z,0.23f,0.62f,0.25f,pants,pants+0.04f,pants+0.03f);
+        box(x+0.15f,0.60f+bob,z,0.23f,0.62f,0.25f,pants,pants+0.04f,pants+0.03f);
+        box(x-0.15f,0.43f+bob,z-0.14f,0.24f,0.20f,0.08f,0.30f,0.31f,0.25f);
+        box(x+0.15f,0.43f+bob,z-0.14f,0.24f,0.20f,0.08f,0.30f,0.31f,0.25f);
+        // Backpack, torso, tactical vest and pouches
+        box(x,1.38f+bob,z+0.25f,0.58f,0.86f,0.30f,0.12f,0.16f,0.13f);
+        box(x,1.32f+bob,z,0.72f,0.92f,0.40f,jacketR,jacketG,jacketB);
+        box(x,1.40f+bob,z-0.22f,0.66f,0.60f,0.10f,0.20f,0.23f,0.20f);
+        box(x-0.22f,1.16f+bob,z-0.29f,0.16f,0.20f,0.10f,0.36f,0.34f,0.23f);
+        box(x+0.22f,1.16f+bob,z-0.29f,0.16f,0.20f,0.10f,0.36f,0.34f,0.23f);
+        box(x,1.62f+bob,z-0.29f,0.12f,0.40f,0.06f,0.48f,0.43f,0.29f);
+        // Sleeves, gloves and forearms
+        box(x-0.47f,1.38f+bob,z,0.23f,0.76f,0.25f,jacketR*0.9f,jacketG*0.9f,jacketB*0.9f);
+        box(x+0.47f,1.38f+bob,z,0.23f,0.76f,0.25f,jacketR*0.9f,jacketG*0.9f,jacketB*0.9f);
+        box(x-0.48f,0.92f+bob,z-0.02f,0.24f,0.18f,0.25f,0.09f,0.10f,0.09f);
+        box(x+0.48f,0.92f+bob,z-0.02f,0.24f,0.18f,0.25f,0.09f,0.10f,0.09f);
+        // Head, helmet, visor and chin strap
+        box(x,2.05f+bob,z,0.40f,0.42f,0.38f,0.64f,0.46f,0.33f);
+        box(x,2.28f+bob,z,0.52f,0.24f,0.48f,0.16f,0.20f,0.16f);
+        box(x,2.16f+bob,z-0.205f,0.34f,0.10f,0.04f,0.10f,0.14f,0.15f);
+        // Rifle held across the chest
+        box(x+0.24f,1.24f+bob,z-0.39f,0.12f,0.12f,0.72f,0.08f,0.09f,0.08f);
+        box(x+0.24f,1.24f+bob,z-0.78f,0.07f,0.07f,0.34f,0.05f,0.06f,0.05f);
+        box(x+0.24f,1.12f+bob,z-0.30f,0.10f,0.20f,0.12f,0.28f,0.25f,0.18f);
     }
     private void tree(float x,float z,float s){
         box(x,0.75f*s,z,0.28f*s,1.5f*s,0.28f*s,0.30f,0.21f,0.12f);
