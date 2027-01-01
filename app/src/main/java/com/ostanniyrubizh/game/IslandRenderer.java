@@ -206,6 +206,26 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
             + "    Ящик Greystone: "+(supplyAvailable?"не обшукано":"порожній")+"\n"
             + "━━━━━━━━━━━━━━━━━━━━";
     }
+    public String getMapText(){
+        char[][] map=new char[11][21];
+        for(int z=0;z<map.length;z++)for(int x=0;x<map[z].length;x++)map[z][x]='·';
+        for(int i=0;i<map.length;i++){map[i][0]='#';map[i][20]='#';}
+        for(int i=0;i<map[0].length;i++){map[0][i]='#';map[10][i]='#';}
+        mapPoint(map,6,8,'C');
+        for(int i=0;i<enemyAlive.length;i++)if(enemyAlive[i])mapWorldPoint(map,enemyX[i],enemyZ[i],'E');
+        mapWorldPoint(map,playerX,playerZ,'P');
+        StringBuilder out=new StringBuilder("       КАРТА GREYSTONE\\n");
+        out.append("     Пн ↑\\n");
+        for(int z=0;z<map.length;z++){for(int x=0;x<map[z].length;x++)out.append(map[z][x]).append(' ');out.append('\\n');}
+        out.append("\\nP — ТИ, E — ВОРОГ, C — ЯЩИК");
+        return out.toString();
+    }
+    private void mapWorldPoint(char[][] map,float x,float z,char marker){
+        int col=Math.max(1,Math.min(19,Math.round((x+30f)/60f*18f)+1));
+        int row=Math.max(1,Math.min(9,Math.round((z+30f)/60f*8f)+1));
+        map[row][col]=marker;
+    }
+    private void mapPoint(char[][] map,float x,float z,char marker){mapWorldPoint(map,x,z,marker);}
     public String getLootMessage(){return lootMessage;}
 
     public void reload(){if(ammo<30 && reserveAmmo>0){int needed=30-ammo;int loaded=Math.min(needed,reserveAmmo);ammo+=loaded;reserveAmmo-=loaded;}}
