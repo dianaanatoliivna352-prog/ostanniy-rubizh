@@ -18,12 +18,12 @@ import android.os.Looper;
 
 public class MainActivity extends Activity {
     private GameSurface game;
-    private TextView hud, outfitLabel, weatherLabel;
+    private TextView hud, outfitLabel, weatherLabel, fireLabel;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable refresh = new Runnable() {
         @Override public void run() {
             if (game != null && hud != null) {
-                hud.setText("ОСТАННІЙ РУБІЖ  •  GREYSTONE\n3D ОСТРІВ  |  16 РАЙОНІВ  |  3 СЕКРЕТНІ ЗОНИ");
+                hud.setText("ОСТАННІЙ РУБІЖ  •  GREYSTONE\n" + game.renderer.getHudStats());
                 handler.postDelayed(this, 700);
             }
         }
@@ -55,6 +55,9 @@ public class MainActivity extends Activity {
         weatherLabel.setOnClickListener(v -> { game.renderer.nextWeather(); updateLabels(); });
         controls.addView(outfitLabel);
         controls.addView(weatherLabel);
+        fireLabel = makeButton("ВОГОНЬ  •  12");
+        fireLabel.setOnClickListener(v -> game.renderer.fire());
+        controls.addView(fireLabel);
         root.addView(controls, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT));
         setContentView(root);
         handler.post(refresh);
