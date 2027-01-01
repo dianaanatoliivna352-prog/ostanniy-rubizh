@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
                 hud.setText("ОСТАННІЙ РУБІЖ  •  GREYSTONE\n" + game.renderer.getHudStats());
                 if (inventoryPanel != null && inventoryPanel.getVisibility() == View.VISIBLE) inventoryPanel.setText(game.renderer.getInventoryText());
                 if (mapPanel != null && mapPanel.getVisibility() == View.VISIBLE) mapPanel.setText(game.renderer.getMapText());
-                if (fireLabel != null) fireLabel.setText("ВОГОНЬ  •  " + game.renderer.getAmmo());
+                if (fireLabel != null) fireLabel.setText("ВОГОНЬ  •  " + game.renderer.getCurrentAmmo() + " / " + game.renderer.getCurrentReserve());
                 handler.postDelayed(this, 700);
             }
         }
@@ -58,6 +58,9 @@ public class MainActivity extends Activity {
         weatherLabel.setOnClickListener(v -> { game.renderer.nextWeather(); updateLabels(); });
         controls.addView(outfitLabel);
         controls.addView(weatherLabel);
+        TextView weaponLabel = makeButton("ЗМІНИТИ ЗБРОЮ");
+        weaponLabel.setOnClickListener(v -> { game.renderer.switchWeapon(); weaponLabel.setText("ЗБРОЯ: " + game.renderer.getWeaponName()); });
+        controls.addView(weaponLabel);
         fireLabel = makeButton("ВОГОНЬ  •  12");
         fireLabel.setOnClickListener(v -> game.renderer.fire());
         controls.addView(fireLabel);
