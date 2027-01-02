@@ -32,7 +32,7 @@ import java.util.Map;
 public class MainActivity extends Activity {
     private GameSurface game;
     private TextView hud, outfitLabel, weatherLabel, fireLabel, medkitLabel, reloadLabel, lootLabel, inventoryLabel, inventoryPanel, mapLabel, mapPanel, shopLabel, shopBalance;
-    private LinearLayout shopPanel, reportPanel, committeePanel;
+    private LinearLayout shopPanel, reportPanel, committeePanel, ownerPanel;
     private EditText reportPlayerInput, reportDetailsInput;
     private Spinner reportReasonSpinner;
     private TextView reportCountLabel;
@@ -108,6 +108,15 @@ public class MainActivity extends Activity {
             reportPanel.setVisibility(View.GONE);
         });
         controls.addView(committeeButton);
+        TextView ownerButton = makeButton("ПРИВІЛЕЇ ВЛАСНИКА");
+        ownerButton.setOnClickListener(v -> {
+            boolean open = ownerPanel.getVisibility() != View.VISIBLE;
+            ownerPanel.setVisibility(open ? View.VISIBLE : View.GONE);
+            reportPanel.setVisibility(View.GONE);
+            committeePanel.setVisibility(View.GONE);
+            shopPanel.setVisibility(View.GONE);
+        });
+        controls.addView(ownerButton);
         shopLabel = makeButton("МАГАЗИН РУБІНІВ");
         shopLabel.setOnClickListener(v -> {
             boolean open = shopPanel.getVisibility() != View.VISIBLE;
@@ -284,6 +293,30 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams committeeParams = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
         committeeParams.setMargins(24, 24, 24, 24);
         root.addView(committeePanel, committeeParams);
+
+        ownerPanel = new LinearLayout(this);
+        ownerPanel.setOrientation(LinearLayout.VERTICAL);
+        ownerPanel.setPadding(24, 20, 24, 20);
+        ownerPanel.setBackgroundColor(0xF01B2923);
+        TextView ownerTitle = new TextView(this);
+        ownerTitle.setText("АКАУНТ ВЛАСНИКА");
+        ownerTitle.setTextColor(0xFFFFD76A);
+        ownerTitle.setTextSize(20);
+        ownerTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        ownerPanel.addView(ownerTitle);
+        TextView ownerInfo = new TextView(this);
+        ownerInfo.setTextColor(Color.WHITE);
+        ownerInfo.setTextSize(14);
+        ownerInfo.setPadding(0, 12, 0, 12);
+        ownerInfo.setText("Для власника передбачено безкоштовні рубіни, усі скіни, костюми, оформлення зброї та ексклюзивні предмети.\\n\\nСТАТУС: очікує захищеної авторизації сервера.\\n\\nУ цій тестовій версії ще немає облікових записів і сервера, тому гра поки не може безпечно відрізнити твій акаунт від акаунтів інших гравців. Переваги не активуються локально, щоб інші не могли підробити права власника.");
+        ownerPanel.addView(ownerInfo);
+        TextView ownerClose = makeButton("ЗАКРИТИ");
+        ownerClose.setOnClickListener(v -> ownerPanel.setVisibility(View.GONE));
+        ownerPanel.addView(ownerClose);
+        ownerPanel.setVisibility(View.GONE);
+        FrameLayout.LayoutParams ownerParams = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
+        ownerParams.setMargins(24, 24, 24, 24);
+        root.addView(ownerPanel, ownerParams);
 
         root.addView(controls, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT));
         setContentView(root);
