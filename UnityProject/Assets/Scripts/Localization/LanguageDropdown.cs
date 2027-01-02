@@ -25,9 +25,9 @@ namespace OstanniyRubizh.Localization
         void BuildOptions()
         {
             var options = new List<Dropdown.OptionData>();
-            options.Add(new Dropdown.OptionData("Мова пристрою / Device language"));
+            options.Add(new Dropdown.OptionData(LocalizationManager.Instance.GetLanguageDisplayName(GameLanguage.Auto)));
             foreach (GameLanguage language in LocalizationManager.Instance.Languages)
-                options.Add(new Dropdown.OptionData(language.ToString()));
+                options.Add(new Dropdown.OptionData(LocalizationManager.Instance.GetLanguageDisplayName(language)));
             dropdown.ClearOptions();
             dropdown.AddOptions(options);
             dropdown.onValueChanged.AddListener(OnValueChanged);
