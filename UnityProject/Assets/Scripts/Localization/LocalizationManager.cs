@@ -158,6 +158,12 @@ namespace OstanniyRubizh.Localization
 
         void ValidateTranslations()
         {
+            if (Supported.Length != NativeLanguageNames.Length)
+                Debug.LogError("Localization language list and native display names are out of sync.");
+
+            if (Enum.GetValues(typeof(GameLanguage)).Length != Supported.Length + 1)
+                Debug.LogError("GameLanguage enum contains a language missing from the supported language list.");
+
             foreach (KeyValuePair<string, string[]> entry in translations)
             {
                 if (entry.Value == null || entry.Value.Length != Supported.Length)
@@ -177,6 +183,21 @@ namespace OstanniyRubizh.Localization
             }
         }
 
-        void Add(string key, params string[] values) { translations[key] = values; }
+        void Add(string key, params string[] values)
+        {
+            if (string.IsNullOrWhiteSpace(key))
+            {
+                Debug.LogError("Localization key cannot be empty.");
+                return;
+            }
+
+            if (translations.ContainsKey(key))
+            {
+                Debug.LogError("Duplicate localization key: " + key);
+                return;
+            }
+
+            translations.Add(key, values);
+        }
     }
 }
