@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>Temporary original Greystone landmarks for the first playable scene.</summary>
@@ -5,6 +6,7 @@ public sealed class GreystoneWorldDressing : MonoBehaviour
 {
     [SerializeField] int seed = 731204;
     [SerializeField] int treeCount = 110;
+    readonly Dictionary<Color, Material> sharedMaterials = new Dictionary<Color, Material>();
 
     void Start()
     {
@@ -102,11 +104,25 @@ public sealed class GreystoneWorldDressing : MonoBehaviour
         Renderer renderer = part.GetComponent<Renderer>();
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
         if (!shader) shader = Shader.Find("Standard");
-        Material material = new Material(shader);
-        material.color = color;
+        if (!sharedMaterials.TryGetValue(color, out Material material))
+        {
+            material = new Material(shader);
+            material.color = color;
+            sharedMaterials.Add(color, material);
+        }
         renderer.sharedMaterial = material;
         Collider c = part.GetComponent<Collider>();
         if (c) c.enabled = collider;
+    }
+
+    void OnDestroy()
+    {
+        foreach (Material material in sharedMaterials.Values)
+        {
+            if (Application.isPlaying) Destroy(material);
+            else DestroyImmediate(material);
+        }
+        sharedMaterials.Clear();
     }
 
     float SampleGround(Vector3 world)
