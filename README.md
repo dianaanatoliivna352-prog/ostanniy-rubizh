@@ -49,7 +49,7 @@ Unity Editor у цьому середовищі не запускався. Сц�
 
 Workflow `.github/workflows/unity-android.yml` призначений саме для Unity-демо на Unity 2022.3.20f1. Він створює сцену Greystone через Editor build method, додає її до Build Settings і намагається зібрати ARM64 APK. Артефакт після успішного завершення буде доступний у GitHub Actions під назвою `Ostanniy-Rubizh-Greystone-Demo`.
 
-Для запуску Unity у GitHub Actions власник репозиторію має додати в **Settings → Secrets and variables → Actions** секрети ліцензії Unity: `UNITY_LICENSE`, `UNITY_EMAIL` і `UNITY_PASSWORD` відповідно до інструкцій GameCI/Unity. Без дійсної ліцензії та встановленого Android Build Support workflow не зможе завершити збірку. Не публікуйте файл ліцензії чи пароль у репозиторії.
+Для запуску Unity у GitHub Actions потрібен секрет `UNITY_LICENSE` із вмістом дійсного Unity Personal license-файлу `.ulf` (або іншого сумісного файлу ліцензії). Його зазвичай отримують через Unity Hub на комп'ютері після активації Unity Personal. Для цього способу з готовим `.ulf` секрети `UNITY_EMAIL` і `UNITY_PASSWORD` не потрібні. Workflow окремо перевіряє наявність `UNITY_LICENSE` і показує зрозуміле повідомлення, якщо секрет не додано. Без дійсної ліцензії та Android Build Support збірка не завершиться. Не публікуйте файл ліцензії чи пароль у репозиторії.
 
 Старий workflow `.github/workflows/main.yml` тепер окремо підписаний як Legacy Java Prototype і збирає лише попередній Java/OpenGL прототип. Його APK не є Unity-демоверсією.
 
