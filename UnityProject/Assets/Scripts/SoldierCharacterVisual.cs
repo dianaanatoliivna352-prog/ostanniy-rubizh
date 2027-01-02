@@ -121,8 +121,20 @@ public sealed class SoldierCharacterVisual : MonoBehaviour
     void Update()
     {
         if (!built) return;
-        float movement = Mathf.Clamp01(new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")).magnitude);
-        float pace = Input.GetKey(KeyCode.LeftShift) ? 1.65f : 1f;
+        CharacterController motor = GetComponent<CharacterController>();
+        float movement;
+        float pace = 1f;
+        if (motor)
+        {
+            Vector3 velocity = motor.velocity;
+            movement = Mathf.Clamp01(new Vector2(velocity.x, velocity.z).magnitude / 4f);
+            if (velocity.magnitude > 5f) pace = 1.65f;
+        }
+        else
+        {
+            movement = Mathf.Clamp01(new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")).magnitude);
+            if (Input.GetKey(KeyCode.LeftShift)) pace = 1.65f;
+        }
         float swing = Mathf.Sin(Time.time * 8.5f * pace) * .58f * movement;
         leftLeg.localRotation = Quaternion.Euler(swing * Mathf.Rad2Deg, 0, 0);
         rightLeg.localRotation = Quaternion.Euler(-swing * Mathf.Rad2Deg, 0, 0);
