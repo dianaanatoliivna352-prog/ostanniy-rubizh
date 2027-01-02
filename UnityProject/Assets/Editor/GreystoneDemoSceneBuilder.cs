@@ -4,6 +4,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
 
 public static class GreystoneDemoSceneBuilder
 {
@@ -45,7 +46,13 @@ public static class GreystoneDemoSceneBuilder
         serializedRig.ApplyModifiedPropertiesWithoutUndo();
 
         GameObject mobileHud = new GameObject("Mobile_Controls", typeof(RectTransform), typeof(Canvas), typeof(MobileControlsBootstrap));
-        mobileHud.GetComponent<Canvas>().sortingOrder = 20;
+        Canvas mobileCanvas = mobileHud.GetComponent<Canvas>();
+        mobileCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        mobileCanvas.sortingOrder = 20;
+        CanvasScaler mobileScaler = mobileHud.AddComponent<CanvasScaler>();
+        mobileScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        mobileScaler.referenceResolution = new Vector2(1920, 1080);
+        mobileHud.AddComponent<GraphicRaycaster>();
 
         GameObject combatHud = new GameObject("Combat_HUD", typeof(RectTransform), typeof(Canvas), typeof(CombatHud));
         Canvas hudCanvas = combatHud.GetComponent<Canvas>();
@@ -59,6 +66,8 @@ public static class GreystoneDemoSceneBuilder
         combatHud.AddComponent<TacticalHudMap>();
         combatHud.AddComponent<LanguageCycleButton>();
         combatHud.AddComponent<KillFeedHud>();
+
+        new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
 
         GameObject botSpawner = new GameObject("Bot_Wave_Spawner");
         botSpawner.AddComponent<BotWaveSpawner>();
