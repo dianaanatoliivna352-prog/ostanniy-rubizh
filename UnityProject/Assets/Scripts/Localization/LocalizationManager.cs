@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using UnityEngine;
 
 namespace OstanniyRubizh.Localization
@@ -64,6 +63,11 @@ namespace OstanniyRubizh.Localization
 
         public void SetLanguage(GameLanguage language)
         {
+            if (!Enum.IsDefined(typeof(GameLanguage), language))
+                language = GameLanguage.Auto;
+
+            if (selectedLanguage == language) return;
+
             selectedLanguage = language;
             PlayerPrefs.SetInt(PreferenceKey, (int)language);
             PlayerPrefs.Save();
