@@ -103,11 +103,17 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
 
     bool CanFitStance(float height, float radius)
     {
-        Vector3 worldCenter = transform.TransformPoint(motor.center);
-        float half = Mathf.Max(0f, height * .5f - radius);
-        Vector3 bottom = worldCenter + Vector3.down * half;
-        Vector3 top = worldCenter + Vector3.up * half;
-        Collider[] overlaps = Physics.OverlapCapsule(bottom, top, radius, ~0, QueryTriggerInteraction.Ignore);
+        // Keep the character's feet fixed while checking the taller capsule.
+        Vector3 feet = transform.TransformPoint(motor.center - Vector3.up * (motor.height * .5f));
+        float halfSegment = Mathf.Max(0f, height * .5f - radius);
+        Vector3 bottomSphere = feet + Vector3.up * (radius + .025f);
+        Vector3 topSphere = feet + Vector3.up * (height - radius);
+        if (halfSegment > 0f)
+            bottomSphere = feet + Vector3.up * (radius + .025f);
+        Collider[] overlaps = Physics.OverlapCapsule(
+            bottomSphere, topSphere, Mathf.Max(.01f, radius - .025f),
+            ~0, QueryTriggerInteraction.Ignore);
+
         foreach (Collider overlap in overlaps)
         {
             if (overlap == motor || overlap.transform.IsChildOf(transform)) continue;
