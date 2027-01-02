@@ -31,6 +31,7 @@ public sealed class BotWaveSpawner : MonoBehaviour
             controller.center = Vector3.up * .9f;
             bot.AddComponent<SoldierCharacterVisual>();
             CombatantHealth health = bot.AddComponent<CombatantHealth>();
+            health.SetDestroyOnDeath(true);
             BotCombatAI ai = bot.AddComponent<BotCombatAI>();
             ai.Initialize(player);
         }
