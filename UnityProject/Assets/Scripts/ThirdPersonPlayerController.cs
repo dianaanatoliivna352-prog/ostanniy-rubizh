@@ -10,6 +10,8 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
     float verticalSpeed, turnVelocity;
     bool crouched, prone;
 
+    public float CameraPivotHeight => prone ? .72f : crouched ? 1.05f : 1.48f;
+
     void Awake() { motor = GetComponent<CharacterController>(); }
 
     void Update()
@@ -41,9 +43,11 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
         Vector3 right = Vector3.ProjectOnPlane(cam.right, Vector3.up).normalized;
         Vector3 move = (forward * stick.y + right * stick.x).normalized;
 
-        if (move.sqrMagnitude > .001f)
+        bool aiming = touch ? CombatInputState.AimHeld : Input.GetMouseButton(1);
+        Vector3 facing = aiming ? forward : move;
+        if (facing.sqrMagnitude > .001f)
         {
-            float angle = Mathf.Atan2(move.x, move.z) * Mathf.Rad2Deg;
+            float angle = Mathf.Atan2(facing.x, facing.z) * Mathf.Rad2Deg;
             transform.rotation = Quaternion.Euler(0, Mathf.SmoothDampAngle(transform.eulerAngles.y, angle, ref turnVelocity, turnSmooth), 0);
         }
 
@@ -69,16 +73,47 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
 
     void SetCrouched(bool value)
     {
-        crouched = value;
-        if (value) prone = false;
+        if (value)
+        {
+            prone = false;
+            crouched = true;
+        }
+        else
+        {
+            if (!CanFitStance(1.8f, .35f)) return;
+            crouched = false;
+        }
         ApplyStanceCapsule();
     }
 
     void SetProne(bool value)
     {
-        prone = value;
-        if (value) crouched = false;
+        if (value)
+        {
+            crouched = false;
+            prone = true;
+        }
+        else
+        {
+            if (!CanFitStance(1.8f, .35f)) return;
+            prone = false;
+        }
         ApplyStanceCapsule();
+    }
+
+    bool CanFitStance(float height, float radius)
+    {
+        Vector3 worldCenter = transform.TransformPoint(motor.center);
+        float half = Mathf.Max(0f, height * .5f - radius);
+        Vector3 bottom = worldCenter + Vector3.down * half;
+        Vector3 top = worldCenter + Vector3.up * half;
+        Collider[] overlaps = Physics.OverlapCapsule(bottom, top, radius, ~0, QueryTriggerInteraction.Ignore);
+        foreach (Collider overlap in overlaps)
+        {
+            if (overlap == motor || overlap.transform.IsChildOf(transform)) continue;
+            return false;
+        }
+        return true;
     }
 
     void ApplyStanceCapsule()
