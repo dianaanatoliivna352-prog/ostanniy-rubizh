@@ -8,7 +8,7 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
     [SerializeField] Animator animator;
     CharacterController motor;
     float verticalSpeed, turnVelocity;
-    bool crouched;
+    bool crouched, prone;
 
     void Awake() { motor = GetComponent<CharacterController>(); }
 
@@ -27,8 +27,15 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
             if (touch) MobileInputState.CrouchPressed = false;
         }
 
+        bool pronePressed = touch ? MobileInputState.PronePressed : Input.GetKeyDown(KeyCode.Z);
+        if (pronePressed)
+        {
+            SetProne(!prone);
+            if (touch) MobileInputState.PronePressed = false;
+        }
+
         bool sprintHeld = touch ? MobileInputState.SprintHeld : Input.GetKey(KeyCode.LeftShift);
-        bool sprint = sprintHeld && !crouched && stick.sqrMagnitude > .01f;
+        bool sprint = sprintHeld && !crouched && !prone && stick.sqrMagnitude > .01f;
         Transform cam = Camera.main ? Camera.main.transform : transform;
         Vector3 forward = Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized;
         Vector3 right = Vector3.ProjectOnPlane(cam.right, Vector3.up).normalized;
@@ -40,11 +47,11 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
             transform.rotation = Quaternion.Euler(0, Mathf.SmoothDampAngle(transform.eulerAngles.y, angle, ref turnVelocity, turnSmooth), 0);
         }
 
-        motor.Move(move * (crouched ? crouchSpeed : sprint ? sprintSpeed : walkSpeed) * Time.deltaTime);
+        motor.Move(move * (prone ? 1.0f : crouched ? crouchSpeed : sprint ? sprintSpeed : walkSpeed) * Time.deltaTime);
         if (motor.isGrounded && verticalSpeed < 0) verticalSpeed = -2f;
 
         bool jumpPressed = touch ? MobileInputState.JumpPressed : Input.GetButtonDown("Jump");
-        if (jumpPressed && motor.isGrounded && !crouched) verticalSpeed = Mathf.Sqrt(jumpHeight * -2f * gravity);
+        if (jumpPressed && motor.isGrounded && !crouched && !prone) verticalSpeed = Mathf.Sqrt(jumpHeight * -2f * gravity);
         if (touch) MobileInputState.JumpPressed = false;
 
         verticalSpeed += gravity * Time.deltaTime;
@@ -55,6 +62,7 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
             animator.SetFloat("MoveSpeed", stick.magnitude * (sprint ? 1.6f : 1f), .12f, Time.deltaTime);
             animator.SetBool("IsGrounded", motor.isGrounded);
             animator.SetBool("IsCrouched", crouched);
+            animator.SetBool("IsProne", prone);
             animator.SetBool("IsSprinting", sprint);
         }
     }
@@ -62,7 +70,21 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
     void SetCrouched(bool value)
     {
         crouched = value;
-        motor.height = value ? 1.15f : 1.8f;
+        if (value) prone = false;
+        ApplyStanceCapsule();
+    }
+
+    void SetProne(bool value)
+    {
+        prone = value;
+        if (value) crouched = false;
+        ApplyStanceCapsule();
+    }
+
+    void ApplyStanceCapsule()
+    {
+        motor.height = prone ? .65f : crouched ? 1.15f : 1.8f;
         motor.center = Vector3.up * motor.height * .5f;
+        motor.radius = prone ? .32f : .35f;
     }
 }
