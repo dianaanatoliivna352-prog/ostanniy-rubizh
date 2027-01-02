@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using OstanniyRubizh.Arsenal;
 
 public sealed class ThirdPersonWeapon : MonoBehaviour
 {
@@ -9,6 +10,8 @@ public sealed class ThirdPersonWeapon : MonoBehaviour
     [SerializeField] int magazineSize = 30, reserveAmmo = 120;
     [SerializeField] float reloadSeconds = 2.1f;
     [SerializeField] LayerMask hitMask = ~0;
+    [SerializeField] int equippedItemId = 1;
+    [SerializeField] WeaponEvolution equippedEvolution = WeaponEvolution.Standard;
     int magazine;
     float nextShot;
     bool reloading;
@@ -16,6 +19,15 @@ public sealed class ThirdPersonWeapon : MonoBehaviour
     public int Magazine => magazine;
     public int ReserveAmmo => reserveAmmo;
     public bool IsReloading => reloading;
+    public ArsenalItem EquippedItem => ArsenalCatalog.FindById(equippedItemId);
+    public WeaponEvolution EquippedEvolution => equippedEvolution;
+
+    public void SetWeaponAppearance(int itemId, WeaponEvolution evolution)
+    {
+        if (ArsenalCatalog.FindById(itemId) == null) return;
+        equippedItemId = itemId;
+        equippedEvolution = evolution;
+    }
 
     void Awake()
     {
@@ -55,7 +67,9 @@ public sealed class ThirdPersonWeapon : MonoBehaviour
         {
             if (hit.transform == transform || hit.transform.IsChildOf(transform)) continue;
             IDamageable receiver = hit.collider.GetComponentInParent<IDamageable>();
-            if (receiver != null) receiver.ApplyDamage(damage);
+            CombatantHealth healthTarget = receiver as CombatantHealth;
+            if (healthTarget != null) healthTarget.ApplyDamage(damage, this);
+            else if (receiver != null) receiver.ApplyDamage(damage);
             break;
         }
         ThirdPersonCameraRig cameraRig = viewCamera.GetComponent<ThirdPersonCameraRig>();
