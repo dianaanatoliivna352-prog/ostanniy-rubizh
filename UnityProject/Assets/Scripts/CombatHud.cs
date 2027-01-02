@@ -1,5 +1,5 @@
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;\nusing OstanniyRubizh.Localization;
 
 public sealed class CombatHud : MonoBehaviour
 {
