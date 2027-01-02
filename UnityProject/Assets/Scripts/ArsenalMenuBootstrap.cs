@@ -1,7 +1,9 @@
 using UnityEngine;
 using UnityEngine.UI;
+using System.Collections.Generic;
 using OstanniyRubizh.Arsenal;
-using OstanniyRubizh.Progression;\nusing OstanniyRubizh.Localization;
+using OstanniyRubizh.Progression;
+using OstanniyRubizh.Localization;
 
 /// <summary>
 /// Runtime prototype menu for browsing all 70 catalogue entries and equipping
@@ -17,6 +19,14 @@ public sealed class ArsenalMenuBootstrap : MonoBehaviour
     Button equipButton;
     int selectedId = 1;
     Font uiFont;
+    readonly List<Text> itemRowLabels = new List<Text>();
+    Text headingLabel;
+    Text openLabel;
+    Text closeLabel;
+    Text progressionNote;
+
+    void OnEnable() { LocalizationManager.LanguageChanged += RefreshLocalization; }
+    void OnDisable() { LocalizationManager.LanguageChanged -= RefreshLocalization; }
 
     void Awake()
     {
@@ -30,6 +40,7 @@ public sealed class ArsenalMenuBootstrap : MonoBehaviour
     void BuildOpenButton()
     {
         Button open = MakeButton(L("arsenal.open", "АРСЕНАЛ"), transform, new Vector2(.025f,.72f), new Vector2(.17f,.80f), 22);
+        openLabel = open.GetComponentInChildren<Text>();
         open.onClick.AddListener(() => panel.SetActive(true));
     }
 
@@ -45,12 +56,13 @@ public sealed class ArsenalMenuBootstrap : MonoBehaviour
         Image background = panel.GetComponent<Image>();
         background.color = new Color(.035f,.045f,.055f,.97f);
 
-        Text heading = MakeText(L("arsenal.title", "АРСЕНАЛ — 70 ПРЕДМЕТІВ"), panel.transform,
+        headingLabel = MakeText(L("arsenal.title", "АРСЕНАЛ — 70 ПРЕДМЕТІВ"), panel.transform,
             new Vector2(.04f,.89f), new Vector2(.72f,.99f), 30, TextAnchor.MiddleLeft);
-        heading.fontStyle = FontStyle.Bold;
+        headingLabel.fontStyle = FontStyle.Bold;
 
         Button close = MakeButton(L("ui.close", "ЗАКРИТИ"), panel.transform,
             new Vector2(.78f,.90f), new Vector2(.97f,.98f), 18);
+        closeLabel = close.GetComponentInChildren<Text>();
         close.onClick.AddListener(() => panel.SetActive(false));
 
         GameObject scrollObject = new GameObject("Item_List", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
@@ -101,8 +113,8 @@ public sealed class ArsenalMenuBootstrap : MonoBehaviour
         foreach (ArsenalItem item in ArsenalCatalog.All)
         {
             ArsenalItem captured = item;
-            Button row = MakeButton(item.Id.ToString("00") + "  " + item.Name + "   ·   " + CategoryName(item.Category),
-                content.transform, Vector2.zero, Vector2.one, 17);
+            Button row = MakeButton("", content.transform, Vector2.zero, Vector2.one, 17);
+            itemRowLabels.Add(row.GetComponentInChildren<Text>());
             LayoutElement rowLayout = row.gameObject.AddComponent<LayoutElement>();
             rowLayout.minHeight = 58;
             rowLayout.preferredHeight = 58;
@@ -119,12 +131,28 @@ public sealed class ArsenalMenuBootstrap : MonoBehaviour
             new Vector2(.60f,.17f), new Vector2(.91f,.28f), 22);
         equipButton.onClick.AddListener(EquipSelected);
 
-        Text note = MakeText("Progression_Note", panel.transform,
+        progressionNote = MakeText("Progression_Note", panel.transform,
             new Vector2(.53f,.04f), new Vector2(.96f,.13f), 15, TextAnchor.MiddleLeft);
-        note.text = L("arsenal.progression", "Рівні відкриваються за усунення: 5 / 15 / 30 / 50. Без купівлі рівнів.");
-        note.color = new Color(.78f,.82f,.86f);
+        progressionNote.color = new Color(.78f,.82f,.86f);
 
         panel.SetActive(false);
+        RefreshLocalization();
+    }
+
+    void RefreshLocalization()
+    {
+        if (headingLabel) headingLabel.text = L("arsenal.title", "АРСЕНАЛ — 70 ПРЕДМЕТІВ");
+        if (openLabel) openLabel.text = L("arsenal.open", "АРСЕНАЛ");
+        if (closeLabel) closeLabel.text = L("ui.close", "ЗАКРИТИ");
+        if (progressionNote) progressionNote.text = L("arsenal.progression", "Рівні відкриваються за усунення: 5 / 15 / 30 / 50. Без купівлі рівнів.");
+        int index = 0;
+        foreach (ArsenalItem item in ArsenalCatalog.All)
+        {
+            if (index < itemRowLabels.Count && itemRowLabels[index])
+                itemRowLabels[index].text = item.Id.ToString("00") + "  " + item.Name + "   ·   " + CategoryName(item.Category);
+            index++;
+        }
+        SelectItem(ArsenalCatalog.FindById(selectedId));
     }
 
     void SelectItem(ArsenalItem item)
@@ -135,9 +163,11 @@ public sealed class ArsenalMenuBootstrap : MonoBehaviour
         WeaponEvolution tier = WeaponProgression.GetEvolution(item.Id);
         int remaining = WeaponProgression.GetEliminationsToNextTier(item.Id);
         selectedTitle.text = item.Name + "  ·  " + CategoryName(item.Category);
-        selectedDetails.text = item.Description + "\n\nРівень вигляду: " +
-            ArsenalCatalog.EvolutionNames[(int)tier] + "\nУсунень цією зброєю: " + eliminations +
-            (remaining > 0 ? "\nДо наступного рівня: " + remaining : "\nДосягнуто максимального рівня.");
+        selectedDetails.text = item.Description + "\n\n" + L("arsenal.appearance", "Рівень вигляду:") + " " +
+            L("arsenal.tier." + tier.ToString().ToLowerInvariant(), ArsenalCatalog.EvolutionNames[(int)tier]) +
+            "\n" + L("arsenal.eliminations", "Усунень цією зброєю:") + " " + eliminations +
+            (remaining > 0 ? "\n" + L("arsenal.remaining", "До наступного рівня:") + " " + remaining :
+            "\n" + L("arsenal.max_tier", "Досягнуто максимального рівня."));
         equipButton.interactable = item.Category != ArsenalCategory.Tactical;
         equipButton.GetComponentInChildren<Text>().text =
             item.Category == ArsenalCategory.Tactical ? L("arsenal.tactical", "ТАКТИЧНИЙ ПРЕДМЕТ") : L("arsenal.equip", "ОБРАТИ ЗБРОЮ");
