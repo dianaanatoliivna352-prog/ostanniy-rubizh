@@ -54,6 +54,7 @@ public static class GreystoneDemoSceneBuilder
         hudScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         hudScaler.referenceResolution = new Vector2(1920, 1080);
         combatHud.AddComponent<GraphicRaycaster>();
+        combatHud.AddComponent<ArsenalMenuBootstrap>();
 
         GameObject botSpawner = new GameObject("Bot_Wave_Spawner");
         botSpawner.AddComponent<BotWaveSpawner>();
