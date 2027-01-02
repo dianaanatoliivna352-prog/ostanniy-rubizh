@@ -8,6 +8,9 @@ import android.opengl.GLSurfaceView;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.EditText;
+import android.widget.Spinner;
+import android.widget.ArrayAdapter;
 import android.widget.LinearLayout;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -29,7 +32,10 @@ import java.util.Map;
 public class MainActivity extends Activity {
     private GameSurface game;
     private TextView hud, outfitLabel, weatherLabel, fireLabel, medkitLabel, reloadLabel, lootLabel, inventoryLabel, inventoryPanel, mapLabel, mapPanel, shopLabel, shopBalance;
-    private LinearLayout shopPanel;
+    private LinearLayout shopPanel, reportPanel, committeePanel;
+    private EditText reportPlayerInput, reportDetailsInput;
+    private Spinner reportReasonSpinner;
+    private TextView reportCountLabel;
     private BillingClient billingClient;
     private SharedPreferences gamePrefs;
     private int lastRewardedKills = 0;
@@ -88,6 +94,20 @@ public class MainActivity extends Activity {
         weatherLabel.setOnClickListener(v -> onGameThread(() -> { game.renderer.nextWeather(); runOnUiThread(this::updateLabels); }));
         controls.addView(outfitLabel);
         controls.addView(weatherLabel);
+        TextView reportButton = makeButton("СКАРГА / МОДЕРАТОРИ");
+        reportButton.setOnClickListener(v -> {
+            boolean open = reportPanel.getVisibility() != View.VISIBLE;
+            reportPanel.setVisibility(open ? View.VISIBLE : View.GONE);
+            committeePanel.setVisibility(View.GONE);
+        });
+        controls.addView(reportButton);
+        TextView committeeButton = makeButton("КОМІСІЯ ЧЕСНОЇ ГРИ");
+        committeeButton.setOnClickListener(v -> {
+            boolean open = committeePanel.getVisibility() != View.VISIBLE;
+            committeePanel.setVisibility(open ? View.VISIBLE : View.GONE);
+            reportPanel.setVisibility(View.GONE);
+        });
+        controls.addView(committeeButton);
         shopLabel = makeButton("МАГАЗИН РУБІНІВ");
         shopLabel.setOnClickListener(v -> {
             boolean open = shopPanel.getVisibility() != View.VISIBLE;
@@ -188,10 +208,102 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams shopParams = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
         shopParams.setMargins(28, 24, 28, 24);
         root.addView(shopPanel, shopParams);
+
+        reportPanel = new LinearLayout(this);
+        reportPanel.setOrientation(LinearLayout.VERTICAL);
+        reportPanel.setPadding(22, 18, 22, 18);
+        reportPanel.setBackgroundColor(0xF01B2923);
+        TextView reportTitle = new TextView(this);
+        reportTitle.setText("СКАРГА НА ГРАВЦЯ СВОЄЇ КОМАНДИ");
+        reportTitle.setTextColor(0xFFFFD76A);
+        reportTitle.setTextSize(18);
+        reportTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        reportPanel.addView(reportTitle);
+        TextView reportHint = new TextView(this);
+        reportHint.setText("Вкажи нік, причину та конкретні факти. Слабка гра сама по собі не є порушенням.");
+        reportHint.setTextColor(Color.WHITE);
+        reportHint.setTextSize(12);
+        reportHint.setPadding(0, 8, 0, 10);
+        reportPanel.addView(reportHint);
+        reportPlayerInput = new EditText(this);
+        reportPlayerInput.setSingleLine(true);
+        reportPlayerInput.setHint("Нік гравця зі своєї команди");
+        reportPlayerInput.setTextColor(Color.WHITE);
+        reportPlayerInput.setHintTextColor(0xFFB8C5BC);
+        reportPlayerInput.setBackgroundColor(0xFF304238);
+        reportPanel.addView(reportPlayerInput, new LinearLayout.LayoutParams(-1, -2));
+        reportReasonSpinner = new Spinner(this);
+        String[] reasons = {"Чіти / сторонні програми", "Навмисно шкодить команді", "Образи або погрози", "Видає позицію команди", "Інше порушення"};
+        ArrayAdapter<String> reasonAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, reasons);
+        reasonAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        reportReasonSpinner.setAdapter(reasonAdapter);
+        reportPanel.addView(reportReasonSpinner);
+        reportDetailsInput = new EditText(this);
+        reportDetailsInput.setHint("Опиши, що сталося (матч, час, докази)");
+        reportDetailsInput.setTextColor(Color.WHITE);
+        reportDetailsInput.setHintTextColor(0xFFB8C5BC);
+        reportDetailsInput.setMinLines(2);
+        reportDetailsInput.setGravity(Gravity.TOP);
+        reportDetailsInput.setBackgroundColor(0xFF304238);
+        reportPanel.addView(reportDetailsInput, new LinearLayout.LayoutParams(-1, -2));
+        TextView submitReport = makeButton("НАДІСЛАТИ СКАРГУ");
+        submitReport.setOnClickListener(v -> submitPlayerReport());
+        reportPanel.addView(submitReport);
+        reportCountLabel = new TextView(this);
+        reportCountLabel.setTextColor(0xFFD6DED8);
+        reportCountLabel.setTextSize(11);
+        reportCountLabel.setText("Скарги зберігаються на цьому пристрої; онлайн-передавання ще потребує серверу.");
+        reportPanel.addView(reportCountLabel);
+        reportPanel.setVisibility(View.GONE);
+        FrameLayout.LayoutParams reportParams = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
+        reportParams.setMargins(24, 24, 24, 24);
+        root.addView(reportPanel, reportParams);
+
+        committeePanel = new LinearLayout(this);
+        committeePanel.setOrientation(LinearLayout.VERTICAL);
+        committeePanel.setPadding(24, 20, 24, 20);
+        committeePanel.setBackgroundColor(0xF01B2923);
+        TextView committeeTitle = new TextView(this);
+        committeeTitle.setText("КОМІСІЯ ЧЕСНОЇ ГРИ • 7 ОСІБ");
+        committeeTitle.setTextColor(0xFFFFD76A);
+        committeeTitle.setTextSize(18);
+        committeeTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        committeePanel.addView(committeeTitle);
+        TextView committeeRoster = new TextView(this);
+        committeeRoster.setTextColor(Color.WHITE);
+        committeeRoster.setTextSize(14);
+        committeeRoster.setPadding(0, 12, 0, 12);
+        committeeRoster.setText("1. Ти — засновник комісії\\n2. ChatGPT — помічник з аналізу матеріалів\\n3–7. П’ять відібраних гравців\\n\\nВідбір п’ятьох: тест на знання правил, перевірка чесної гри та відбіркове змагання. До складу потрапляють п’ять переможців, які пройшли всі перевірки. Остаточне рішення щодо покарання має ухвалюватися за доказами та голосуванням.");
+        committeePanel.addView(committeeRoster);
+        TextView committeeNote = new TextView(this);
+        committeeNote.setText("Поки що це правила та макет комісії. Реальний відбір, голосування й передавання скарг усім членам комісії запрацюють після підключення онлайн-серверу.");
+        committeeNote.setTextColor(0xFFD6DED8);
+        committeeNote.setTextSize(11);
+        committeePanel.addView(committeeNote);
+        committeePanel.setVisibility(View.GONE);
+        FrameLayout.LayoutParams committeeParams = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
+        committeeParams.setMargins(24, 24, 24, 24);
+        root.addView(committeePanel, committeeParams);
+
         root.addView(controls, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT));
         setContentView(root);
         initBilling();
         handler.post(refresh);
+    }
+    private void submitPlayerReport() {
+        String player = reportPlayerInput.getText().toString().trim();
+        String details = reportDetailsInput.getText().toString().trim();
+        if (player.isEmpty() || details.length() < 10) {
+            Toast.makeText(this, "Вкажи нік гравця та детальніше опиши порушення.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        int count = gamePrefs.getInt("local_report_count", 0) + 1;
+        String report = "Гравець: " + player + "\\nПричина: " + reportReasonSpinner.getSelectedItem().toString() + "\\nОпис: " + details;
+        gamePrefs.edit().putInt("local_report_count", count).putString("local_report_" + count, report).apply();
+        reportCountLabel.setText("Збережено скарг на цьому пристрої: " + count + ". Не надіслано модераторам — потрібен сервер.");
+        reportPlayerInput.setText("");
+        reportDetailsInput.setText("");
+        Toast.makeText(this, "Скаргу збережено на пристрої. Онлайн-розгляд ще не підключено.", Toast.LENGTH_LONG).show();
     }
     private void addRubyOffer(LinearLayout panel, String name, String amount, String productId) {
         LinearLayout row = new LinearLayout(this);
