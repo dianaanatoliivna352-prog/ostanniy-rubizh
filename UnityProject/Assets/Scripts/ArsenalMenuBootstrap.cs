@@ -163,7 +163,7 @@ public sealed class ArsenalMenuBootstrap : MonoBehaviour
         WeaponEvolution tier = WeaponProgression.GetEvolution(item.Id);
         int remaining = WeaponProgression.GetEliminationsToNextTier(item.Id);
         selectedTitle.text = item.Name + "  ·  " + CategoryName(item.Category);
-        selectedDetails.text = L("arsenal.description", item.Description) + "\n\n" + L("arsenal.appearance", "Рівень вигляду:") + " " +
+        selectedDetails.text = L(DescriptionKey(item.Category), item.Description) + "\n\n" + L("arsenal.appearance", "Рівень вигляду:") + " " +
             L("arsenal.tier." + tier.ToString().ToLowerInvariant(), ArsenalCatalog.EvolutionNames[(int)tier]) +
             "\n" + L("arsenal.eliminations", "Усунень цією зброєю:") + " " + eliminations +
             (remaining > 0 ? "\n" + L("arsenal.remaining", "До наступного рівня:") + " " + remaining :
@@ -225,6 +225,22 @@ public sealed class ArsenalMenuBootstrap : MonoBehaviour
     string L(string key, string fallback)
     {
         return LocalizationManager.Instance ? LocalizationManager.Instance.Get(key) : fallback;
+    }
+
+    string DescriptionKey(ArsenalCategory category)
+    {
+        switch (category)
+        {
+            case ArsenalCategory.AssaultRifle: return "arsenal.desc.assault";
+            case ArsenalCategory.SubmachineGun: return "arsenal.desc.smg";
+            case ArsenalCategory.SniperRifle: return "arsenal.desc.sniper";
+            case ArsenalCategory.MarksmanRifle: return "arsenal.desc.marksman";
+            case ArsenalCategory.Shotgun: return "arsenal.desc.shotgun";
+            case ArsenalCategory.LightMachineGun: return "arsenal.desc.lmg";
+            case ArsenalCategory.Sidearm: return "arsenal.desc.sidearm";
+            case ArsenalCategory.Melee: return "arsenal.desc.melee";
+            default: return "arsenal.desc.tactical";
+        }
     }
 
     string CategoryName(ArsenalCategory category)
