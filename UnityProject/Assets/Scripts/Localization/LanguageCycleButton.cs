@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using OstanniyRubizh.Localization;
@@ -8,6 +9,7 @@ public sealed class LanguageCycleButton : MonoBehaviour
     Text label;
     GameObject popup;
     Font uiFont;
+    readonly Dictionary<GameLanguage, Image> optionBackgrounds = new Dictionary<GameLanguage, Image>();
 
     void Awake()
     {
@@ -107,7 +109,9 @@ public sealed class LanguageCycleButton : MonoBehaviour
         GameObject row = new GameObject("Language_" + language, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
         row.transform.SetParent(parent, false);
         row.GetComponent<LayoutElement>().preferredHeight = 42;
-        row.GetComponent<Image>().color = new Color(.11f, .15f, .18f, 1f);
+        Image background = row.GetComponent<Image>();
+        background.color = new Color(.11f, .15f, .18f, 1f);
+        optionBackgrounds[language] = background;
         Button button = row.GetComponent<Button>();
         button.onClick.AddListener(() =>
         {
@@ -141,7 +145,14 @@ public sealed class LanguageCycleButton : MonoBehaviour
             label.text = "LANGUAGE";
             return;
         }
-        label.text = LocalizationManager.Instance.GetLanguageDisplayName(
-            LocalizationManager.Instance.SelectedLanguage);
+        GameLanguage selected = LocalizationManager.Instance.SelectedLanguage;
+        label.text = LocalizationManager.Instance.GetLanguageDisplayName(selected);
+        foreach (KeyValuePair<GameLanguage, Image> option in optionBackgrounds)
+        {
+            if (option.Value)
+                option.Value.color = option.Key == selected
+                    ? new Color(.16f, .34f, .27f, 1f)
+                    : new Color(.11f, .15f, .18f, 1f);
+        }
     }
 }
