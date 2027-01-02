@@ -13,33 +13,50 @@ public static class KillFeedSystem
 
 public sealed class KillFeedHud : MonoBehaviour
 {
-    readonly Queue<GameObject> entries = new Queue<GameObject>();
+    readonly List<GameObject> entries = new List<GameObject>();
     Font font;
+
     void Awake() { font = Resources.GetBuiltinResource<Font>("Arial.ttf"); }
     void OnEnable() { KillFeedSystem.OnElimination += AddEntry; }
     void OnDisable() { KillFeedSystem.OnElimination -= AddEntry; }
 
     void AddEntry(string killer, string victim, string weapon, int style)
     {
+        entries.RemoveAll(entry => entry == null);
         GameObject row = new GameObject("Kill_Feed_Entry", typeof(RectTransform), typeof(Image));
         row.transform.SetParent(transform, false);
         Image bg = row.GetComponent<Image>();
         bg.color = new Color(.025f,.035f,.045f,.78f);
-        RectTransform rect = row.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(.58f, .86f - entries.Count * .055f);
-        rect.anchorMax = new Vector2(.985f, .91f - entries.Count * .055f);
-        rect.offsetMin = Vector2.zero; rect.offsetMax = Vector2.zero;
         GameObject label = new GameObject("Text", typeof(RectTransform), typeof(Text));
         label.transform.SetParent(row.transform, false);
         RectTransform tr = label.GetComponent<RectTransform>();
-        tr.anchorMin = Vector2.zero; tr.anchorMax = Vector2.one; tr.offsetMin = new Vector2(10,2); tr.offsetMax = new Vector2(-8,-2);
+        tr.anchorMin = Vector2.zero; tr.anchorMax = Vector2.one;
+        tr.offsetMin = new Vector2(10,2); tr.offsetMax = new Vector2(-8,-2);
         Text text = label.GetComponent<Text>();
         text.font = font; text.fontSize = 20; text.alignment = TextAnchor.MiddleRight;
         text.color = style >= 4 ? new Color(1f,.72f,.22f) : Color.white;
-        text.text = killer + "  ✦  " + victim + "   [" + weapon + "]";
-        entries.Enqueue(row);
-        while (entries.Count > 4) Destroy(entries.Dequeue());
+        text.text = Safe(killer) + "  ✦  " + Safe(victim) + "   [" + Safe(weapon) + "]";
+        entries.Insert(0, row);
+        while (entries.Count > 4)
+        {
+            GameObject oldest = entries[entries.Count - 1];
+            entries.RemoveAt(entries.Count - 1);
+            if (oldest) Destroy(oldest);
+        }
+        for (int i = 0; i < entries.Count; i++)
+        {
+            RectTransform rect = entries[i].GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(.58f, .86f - i * .055f);
+            rect.anchorMax = new Vector2(.985f, .91f - i * .055f);
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
         Destroy(row, 5f);
+    }
+
+    static string Safe(string value)
+    {
+        return string.IsNullOrEmpty(value) ? "?" : value.Replace("<", "").Replace(">", "");
     }
 }
 
