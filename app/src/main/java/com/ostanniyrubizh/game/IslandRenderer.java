@@ -12,7 +12,8 @@ import javax.microedition.khronos.opengles.GL10;
 public class IslandRenderer implements GLSurfaceView.Renderer {
     private final float[] projection=new float[16], view=new float[16], model=new float[16], mvp=new float[16];
     private int program, posHandle, colorHandle, mvpHandle;
-    private FloatBuffer cube;
+    private FloatBuffer cube, sphere;
+    private int sphereVertexCount;
     private volatile float moveX=0, moveY=0;
     private volatile float joyX, joyY;
     private volatile float playerX=0, playerZ=0, cameraAngle=0;
@@ -61,6 +62,32 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     public IslandRenderer() {
         ByteBuffer bb=ByteBuffer.allocateDirect(CUBE.length*4).order(ByteOrder.nativeOrder());
         cube=bb.asFloatBuffer(); cube.put(CUBE).position(0);
+        sphere=buildSphere(14,18);
+    }
+    private FloatBuffer buildSphere(int rings,int sectors){
+        float[] vertices=new float[rings*sectors*6*3]; int p=0;
+        for(int r=0;r<rings;r++){
+            float v0=(float)(Math.PI*r/rings),v1=(float)(Math.PI*(r+1)/rings);
+            for(int c=0;c<sectors;c++){
+                float u0=(float)(2*Math.PI*c/sectors),u1=(float)(2*Math.PI*(c+1)/sectors);
+                float[] a={ (float)(Math.sin(v0)*Math.cos(u0)),(float)Math.cos(v0),(float)(Math.sin(v0)*Math.sin(u0)) };
+                float[] b={ (float)(Math.sin(v1)*Math.cos(u0)),(float)Math.cos(v1),(float)(Math.sin(v1)*Math.sin(u0)) };
+                float[] d={ (float)(Math.sin(v0)*Math.cos(u1)),(float)Math.cos(v0),(float)(Math.sin(v0)*Math.sin(u1)) };
+                float[] e={ (float)(Math.sin(v1)*Math.cos(u1)),(float)Math.cos(v1),(float)(Math.sin(v1)*Math.sin(u1)) };
+                float[][] tri={a,b,d,d,b,e};
+                for(float[] q:tri){vertices[p++]=q[0];vertices[p++]=q[1];vertices[p++]=q[2];}
+            }
+        }
+        sphereVertexCount=p/3;
+        ByteBuffer data=ByteBuffer.allocateDirect(p*4).order(ByteOrder.nativeOrder());
+        FloatBuffer out=data.asFloatBuffer();out.put(vertices).position(0);return out;
+    }
+    private void ellipsoid(float x,float y,float z,float sx,float sy,float sz,float r,float g,float b){
+        Matrix.setIdentityM(model,0);Matrix.translateM(model,0,x,y,z);Matrix.scaleM(model,0,sx,sy,sz);
+        Matrix.multiplyMM(mvp,0,view,0,model,0);float[] out=new float[16];Matrix.multiplyMM(out,0,projection,0,mvp,0);
+        GLES20.glUniformMatrix4fv(mvpHandle,1,false,out,0);GLES20.glUniform4f(colorHandle,r,g,b,1f);
+        sphere.position(0);GLES20.glVertexAttribPointer(posHandle,3,GLES20.GL_FLOAT,false,0,sphere);
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,sphereVertexCount);
     }
     private int shader(int type,String src){int s=GLES20.glCreateShader(type);GLES20.glShaderSource(s,src);GLES20.glCompileShader(s);return s;}
     @Override public void onSurfaceCreated(GL10 gl,EGLConfig config){
@@ -159,56 +186,49 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         box(x,1.2f,z+1.15f,1.2f,0.35f,0.18f,0.42f,0.35f,0.18f);
     }
     private void enemy(float x,float z,int type){
-        float r=type==0?0.16f:(type==1?0.40f:0.22f);
-        float g=type==0?0.42f:(type==1?0.16f:0.28f);
-        float b=type==0?0.18f:(type==1?0.14f:0.46f);
-        box(x,0.18f,z,0.48f,0.34f,0.32f,0.10f,0.10f,0.11f);
-        box(x-0.15f,0.62f,z,0.22f,0.72f,0.25f,r*0.8f,g*0.8f,b*0.8f);
-        box(x+0.15f,0.62f,z,0.22f,0.72f,0.25f,r*0.8f,g*0.8f,b*0.8f);
-        box(x,1.32f,z,0.72f,0.92f,0.38f,r,g,b);
-        box(x-0.47f,1.35f,z,0.22f,0.82f,0.24f,r*0.8f,g*0.8f,b*0.8f);
-        box(x+0.47f,1.35f,z,0.22f,0.82f,0.24f,r*0.8f,g*0.8f,b*0.8f);
-        box(x,2.05f,z,0.43f,0.43f,0.4f,0.64f,0.43f,0.31f);
-        box(x,2.30f,z,0.48f,0.22f,0.45f,type==2?0.08f:0.12f,type==2?0.18f:0.12f,type==2?0.42f:0.13f);
-        if(type==0)box(x+0.42f,1.42f,z-0.25f,0.08f,0.08f,0.38f,0.08f,0.09f,0.10f);
+        float r=type==0?0.18f:(type==1?0.39f:0.22f),g=type==0?0.40f:(type==1?0.19f:0.28f),b=type==2?0.43f:0.19f;
+        float bob=(float)Math.sin(time*5f+x)*0.025f;
+        // Rounded low-poly human silhouette, tactical clothing and visible face.
+        ellipsoid(x,1.23f+bob,z,0.36f,0.48f,0.23f,r,g,b);
+        ellipsoid(x,1.72f+bob,z,0.25f,0.29f,0.23f,0.67f,0.49f,0.36f);
+        ellipsoid(x,1.96f+bob,z,0.29f,0.13f,0.26f,0.12f,0.14f,0.12f);
+        ellipsoid(x-0.30f,1.39f+bob,z,0.14f,0.38f,0.15f,r*0.8f,g*0.8f,b*0.8f);
+        ellipsoid(x+0.30f,1.39f+bob,z,0.14f,0.38f,0.15f,r*0.8f,g*0.8f,b*0.8f);
+        ellipsoid(x-0.33f,1.08f+bob,z-0.03f,0.105f,0.22f,0.11f,0.64f,0.47f,0.34f);
+        ellipsoid(x+0.33f,1.08f+bob,z-0.03f,0.105f,0.22f,0.11f,0.64f,0.47f,0.34f);
+        ellipsoid(x-0.14f,0.59f+bob,z,0.14f,0.39f,0.15f,0.18f,0.20f,0.18f);
+        ellipsoid(x+0.14f,0.59f+bob,z,0.14f,0.39f,0.15f,0.18f,0.20f,0.18f);
+        ellipsoid(x-0.14f,0.17f+bob,z-0.07f,0.16f,0.11f,0.24f,0.07f,0.07f,0.07f);
+        ellipsoid(x+0.14f,0.17f+bob,z-0.07f,0.16f,0.11f,0.24f,0.07f,0.07f,0.07f);
+        ellipsoid(x,1.26f+bob,z-0.205f,0.27f,0.29f,0.045f,0.20f,0.23f,0.20f);
+        box(x+0.23f,1.16f+bob,z-0.30f,0.09f,0.08f,0.62f,0.06f,0.07f,0.06f);
+        box(x+0.23f,1.16f+bob,z-0.62f,0.05f,0.05f,0.24f,0.04f,0.05f,0.04f);
     }
     private void human(float x,float z,float bob){
-        float jacketR=outfit==0?0.18f:(outfit==1?0.34f:0.20f);
-        float jacketG=outfit==0?0.29f:(outfit==1?0.23f:0.29f);
-        float jacketB=outfit==2?0.38f:(outfit==1?0.18f:0.24f);
-        float pants=outfit==2?0.30f:0.20f;
-        // Boots, articulated legs and knee pads
-        box(x-0.16f,0.18f+bob,z-0.04f,0.25f,0.30f,0.38f,0.08f,0.09f,0.09f);
-        box(x+0.16f,0.18f+bob,z-0.04f,0.25f,0.30f,0.38f,0.08f,0.09f,0.09f);
-        box(x-0.15f,0.60f+bob,z,0.23f,0.62f,0.25f,pants,pants+0.04f,pants+0.03f);
-        box(x+0.15f,0.60f+bob,z,0.23f,0.62f,0.25f,pants,pants+0.04f,pants+0.03f);
-        box(x-0.15f,0.43f+bob,z-0.14f,0.24f,0.20f,0.08f,0.30f,0.31f,0.25f);
-        box(x+0.15f,0.43f+bob,z-0.14f,0.24f,0.20f,0.08f,0.30f,0.31f,0.25f);
-        // Backpack, torso, tactical vest and pouches
-        box(x,1.38f+bob,z+0.25f,0.58f,0.86f,0.30f,0.12f,0.16f,0.13f);
-        box(x,1.32f+bob,z,0.72f,0.92f,0.40f,jacketR,jacketG,jacketB);
-        box(x,1.40f+bob,z-0.22f,0.66f,0.60f,0.10f,0.20f,0.23f,0.20f);
-        box(x-0.22f,1.16f+bob,z-0.29f,0.16f,0.20f,0.10f,0.36f,0.34f,0.23f);
-        box(x+0.22f,1.16f+bob,z-0.29f,0.16f,0.20f,0.10f,0.36f,0.34f,0.23f);
-        box(x,1.62f+bob,z-0.29f,0.12f,0.40f,0.06f,0.48f,0.43f,0.29f);
-        // Sleeves, gloves and forearms
-        box(x-0.47f,1.38f+bob,z,0.23f,0.76f,0.25f,jacketR*0.9f,jacketG*0.9f,jacketB*0.9f);
-        box(x+0.47f,1.38f+bob,z,0.23f,0.76f,0.25f,jacketR*0.9f,jacketG*0.9f,jacketB*0.9f);
-        box(x-0.48f,0.92f+bob,z-0.02f,0.24f,0.18f,0.25f,0.09f,0.10f,0.09f);
-        box(x+0.48f,0.92f+bob,z-0.02f,0.24f,0.18f,0.25f,0.09f,0.10f,0.09f);
-        // Head, helmet, visor and chin strap
-        box(x,2.05f+bob,z,0.40f,0.42f,0.38f,0.64f,0.46f,0.33f);
-        box(x,2.28f+bob,z,0.52f,0.24f,0.48f,0.16f,0.20f,0.16f);
-        box(x,2.16f+bob,z-0.205f,0.34f,0.10f,0.04f,0.10f,0.14f,0.15f);
-        // Weapon model changes with the selected weapon
+        float jr=outfit==0?0.20f:(outfit==1?0.34f:0.20f),jg=outfit==1?0.24f:0.31f,jb=outfit==2?0.40f:0.23f;
+        // Player model: rounded anatomical silhouette; clothing layers remain separate for future skins.
+        ellipsoid(x,1.27f+bob,z,0.37f,0.49f,0.24f,jr,jg,jb);
+        ellipsoid(x,1.38f+bob,z-0.205f,0.30f,0.31f,0.075f,0.19f,0.22f,0.19f);
+        ellipsoid(x,1.73f+bob,z,0.25f,0.29f,0.23f,0.68f,0.50f,0.37f);
+        ellipsoid(x,1.98f+bob,z,0.30f,0.14f,0.27f,0.13f,0.17f,0.13f);
+        ellipsoid(x-0.31f,1.40f+bob,z,0.15f,0.39f,0.16f,jr*0.9f,jg*0.9f,jb*0.9f);
+        ellipsoid(x+0.31f,1.40f+bob,z,0.15f,0.39f,0.16f,jr*0.9f,jg*0.9f,jb*0.9f);
+        ellipsoid(x-0.34f,1.08f+bob,z-0.03f,0.11f,0.23f,0.12f,0.09f,0.10f,0.09f);
+        ellipsoid(x+0.34f,1.08f+bob,z-0.03f,0.11f,0.23f,0.12f,0.09f,0.10f,0.09f);
+        ellipsoid(x-0.15f,0.61f+bob,z,0.15f,0.40f,0.16f,outfit==2?0.30f:0.20f,0.23f,0.20f);
+        ellipsoid(x+0.15f,0.61f+bob,z,0.15f,0.40f,0.16f,outfit==2?0.30f:0.20f,0.23f,0.20f);
+        ellipsoid(x-0.15f,0.17f+bob,z-0.07f,0.17f,0.12f,0.25f,0.07f,0.08f,0.08f);
+        ellipsoid(x+0.15f,0.17f+bob,z-0.07f,0.17f,0.12f,0.25f,0.07f,0.08f,0.08f);
+        ellipsoid(x,1.38f+bob,z+0.22f,0.25f,0.34f,0.14f,0.12f,0.15f,0.12f);
+        ellipsoid(x,1.34f+bob,z-0.245f,0.30f,0.29f,0.055f,0.25f,0.28f,0.24f);
+        box(x-0.20f,1.33f+bob,z-0.30f,0.10f,0.24f,0.05f,0.36f,0.34f,0.24f);
+        box(x+0.20f,1.33f+bob,z-0.30f,0.10f,0.24f,0.05f,0.36f,0.34f,0.24f);
         if(pistolEquipped){
-            box(x+0.24f,1.20f+bob,z-0.34f,0.12f,0.12f,0.30f,0.10f,0.11f,0.10f);
-            box(x+0.24f,1.08f+bob,z-0.28f,0.10f,0.22f,0.12f,0.24f,0.23f,0.19f);
-            box(x+0.24f,1.27f+bob,z-0.49f,0.07f,0.07f,0.16f,0.05f,0.06f,0.05f);
+            box(x+0.23f,1.17f+bob,z-0.34f,0.10f,0.10f,0.28f,0.08f,0.09f,0.08f);
+            box(x+0.23f,1.08f+bob,z-0.30f,0.09f,0.18f,0.10f,0.25f,0.23f,0.18f);
         }else{
-            box(x+0.24f,1.24f+bob,z-0.39f,0.12f,0.12f,0.72f,0.08f,0.09f,0.08f);
-            box(x+0.24f,1.24f+bob,z-0.78f,0.07f,0.07f,0.34f,0.05f,0.06f,0.05f);
-            box(x+0.24f,1.12f+bob,z-0.30f,0.10f,0.20f,0.12f,0.28f,0.25f,0.18f);
+            box(x+0.23f,1.18f+bob,z-0.38f,0.10f,0.10f,0.68f,0.07f,0.08f,0.07f);
+            box(x+0.23f,1.18f+bob,z-0.75f,0.055f,0.055f,0.30f,0.04f,0.05f,0.04f);
         }
     }
     private void tree(float x,float z,float s){
@@ -222,6 +242,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         box(x,y+1.25f,z+d/2+0.03f,0.9f,1.7f,0.08f,0.18f,0.22f,0.25f);
     }
     private void box(float x,float y,float z,float sx,float sy,float sz,float r,float g,float b){
+        cube.position(0);GLES20.glVertexAttribPointer(posHandle,3,GLES20.GL_FLOAT,false,0,cube);
         Matrix.setIdentityM(model,0);Matrix.translateM(model,0,x,y,z);Matrix.scaleM(model,0,sx,sy,sz);
         Matrix.multiplyMM(mvp,0,view,0,model,0);float[] out=new float[16];Matrix.multiplyMM(out,0,projection,0,mvp,0);
         GLES20.glUniformMatrix4fv(mvpHandle,1,false,out,0);GLES20.glUniform4f(colorHandle,r,g,b,1f);
