@@ -640,7 +640,15 @@ public class MainActivity extends Activity {
             }
             int count = gamePrefs.getInt("demo_feedback_count", 0) + 1;
             String savedAt = new java.text.SimpleDateFormat("dd.MM.yyyy HH:mm", java.util.Locale.getDefault()).format(new java.util.Date());
-            String entry = "Дата: " + savedAt
+            String appVersion = "невідома";
+            try {
+                android.content.pm.PackageInfo packageInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+                long versionCode = android.os.Build.VERSION.SDK_INT >= 28
+                    ? packageInfo.getLongVersionCode() : packageInfo.versionCode;
+                appVersion = packageInfo.versionName + " (" + versionCode + ")";
+            } catch (Exception ignored) { }
+            String entry = "Версія гри: " + appVersion
+                + "\\nДата: " + savedAt
                 + "\\nКатегорія: " + demoFeedbackType.getSelectedItem().toString()
                 + "\\nВажливість: " + demoFeedbackPriority.getSelectedItem().toString()
                 + "\\nОпис: " + details;
