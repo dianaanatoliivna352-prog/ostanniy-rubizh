@@ -33,6 +33,8 @@ public static class GreystoneAndroidBuild
             EditorUserBuildSettings.buildAppBundle = false;
             EditorUserBuildSettings.development = true;
 
+            System.IO.Directory.CreateDirectory("Build");
+
             var options = new BuildPlayerOptions
             {
                 scenes = new[] { ScenePath },
