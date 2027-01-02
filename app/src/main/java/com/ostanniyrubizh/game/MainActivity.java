@@ -60,7 +60,7 @@ public class MainActivity extends Activity {
                     gamePrefs.edit().putInt("coin_balance", coinBalance).apply();
                     lastRewardedKills = currentKills;
                 }
-                hud.setText("ОСТАННІЙ РУБІЖ  •  GREYSTONE\nМОНЕТИ: " + coinBalance + "   РУБІНИ: " + rubyBalance + " ♦\n" + (game.renderer.isTrainingMode() ? game.renderer.getTrainingStats() : game.renderer.getHudStats()));
+                hud.setText("ОСТАННІЙ РУБІЖ  •  GREYSTONE\nГРАВЕЦЬ: " + gamePrefs.getString("player_nickname", "Без імені") + "\nМОНЕТИ: " + coinBalance + "   РУБІНИ: " + rubyBalance + " ♦\n" + (game.renderer.isTrainingMode() ? game.renderer.getTrainingStats() : game.renderer.getHudStats()));
                 if (inventoryPanel != null && inventoryPanel.getVisibility() == View.VISIBLE) inventoryPanel.setText(game.renderer.getInventoryText());
                 if (mapPanel != null && mapPanel.getVisibility() == View.VISIBLE) mapPanel.setText(game.renderer.getMapText());
                 if (fireLabel != null) fireLabel.setText("ВОГОНЬ  •  " + game.renderer.getCurrentAmmo() + " / " + game.renderer.getCurrentReserve());
@@ -536,6 +536,11 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, "Перевір нік: 3–16 символів, літери, цифри, пробіл або _. ", Toast.LENGTH_LONG).show();
                 return;
             }
+            String ownNick = gamePrefs.getString("player_nickname", "").trim();
+            if (!ownNick.isEmpty() && ownNick.equalsIgnoreCase(friendNick)) {
+                Toast.makeText(this, "Не можна запросити самого себе.", Toast.LENGTH_LONG).show();
+                return;
+            }
             String pending = gamePrefs.getString("local_duo_requests", "");
             boolean exists = false;
             for (String saved : pending.split("\\n")) if (saved.equalsIgnoreCase(friendNick)) exists = true;
@@ -550,6 +555,13 @@ public class MainActivity extends Activity {
         friendsPanel.addView(sendFriendRequest);
         String savedRequests = gamePrefs.getString("local_duo_requests", "");
         friendRequestStatus.setText(savedRequests.isEmpty() ? "Запитів ще немає." : "Локально збережені запити: " + savedRequests.replace("\\n", ", "));
+        TextView clearFriendRequests = makeButton("ОЧИСТИТИ СПИСОК ЗАПИТІВ");
+        clearFriendRequests.setOnClickListener(v -> {
+            gamePrefs.edit().remove("local_duo_requests").apply();
+            friendRequestStatus.setText("Список локальних запитів очищено.");
+            Toast.makeText(this, "Локальний список очищено. Онлайн-запрошень ще немає — сервер не підключено.", Toast.LENGTH_LONG).show();
+        });
+        friendsPanel.addView(clearFriendRequests);
         TextView friendsClose = makeButton("ЗАКРИТИ");
         friendsClose.setOnClickListener(v -> friendsPanel.setVisibility(View.GONE));
         friendsPanel.addView(friendsClose);
