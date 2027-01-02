@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using OstanniyRubizh.Localization;
@@ -8,11 +7,12 @@ public sealed class LanguageCycleButton : MonoBehaviour
 {
     Text label;
     GameObject popup;
-    readonly List<Button> languageButtons = new List<Button>();
     Font uiFont;
 
     void Awake()
     {
+        if (!LocalizationManager.Instance)
+            new GameObject("LocalizationManager").AddComponent<LocalizationManager>();
         uiFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
         BuildButton();
         BuildPopup();
@@ -131,7 +131,6 @@ public sealed class LanguageCycleButton : MonoBehaviour
         text.color = Color.white;
         text.text = LocalizationManager.Instance.GetLanguageDisplayName(language);
         text.raycastTarget = false;
-        languageButtons.Add(button);
     }
 
     void Refresh()
