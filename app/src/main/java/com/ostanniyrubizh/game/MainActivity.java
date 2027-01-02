@@ -647,7 +647,11 @@ public class MainActivity extends Activity {
                     ? packageInfo.getLongVersionCode() : packageInfo.versionCode;
                 appVersion = packageInfo.versionName + " (" + versionCode + ")";
             } catch (Exception ignored) { }
+            String playerNickname = gamePrefs.getString("player_nickname", "Без імені");
+            String currentMode = getModeDisplayName();
             String entry = "Версія гри: " + appVersion
+                + "\\nГравець: " + playerNickname
+                + "\\nРежим: " + currentMode
                 + "\\nДата: " + savedAt
                 + "\\nКатегорія: " + demoFeedbackType.getSelectedItem().toString()
                 + "\\nВажливість: " + demoFeedbackPriority.getSelectedItem().toString()
