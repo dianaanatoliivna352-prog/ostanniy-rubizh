@@ -153,7 +153,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         for(int i=0;i<28;i++){float a=i*2.399f;float r=12+(i%5)*4;float x=(float)Math.cos(a)*r,z=(float)Math.sin(a)*r;if(Math.abs(x-playerX)>2||Math.abs(z-playerZ)>2)tree(x,z,0.8f+(i%3)*0.18f);}
         for(int i=0;i<10;i++){float x=-25+(i*11%49),z=18-(i*13%42);box(x,0.42f,z,1.3f,0.8f,1.1f,0.42f,0.43f,0.39f);}
         human(playerX,playerZ,(float)Math.sin(time*7)*0.035f);
-        for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){enemy(enemyX[i],enemyZ[i],botType[i]);box(enemyX[i],2.58f,enemyZ[i],0.82f,0.09f,0.10f,0.18f,0.08f,0.07f);box(enemyX[i]-0.41f+(0.82f*enemyHealth[i]/100f)/2f,2.59f,enemyZ[i]-0.01f,0.82f*enemyHealth[i]/100f,0.07f,0.11f,0.24f,0.66f,0.28f);}if(lootDropAvailable[i]){float lr=lootDropType[i]==0?0.18f:(lootDropType[i]==1?0.62f:0.18f);float lg=lootDropType[i]==0?0.42f:(lootDropType[i]==1?0.18f:0.28f);float lb=lootDropType[i]==0?0.22f:(lootDropType[i]==1?0.16f:0.62f);box(lootDropX[i],0.35f,lootDropZ[i],0.65f,0.48f,0.65f,lr,lg,lb);box(lootDropX[i],0.61f,lootDropZ[i],0.42f,0.08f,0.42f,0.68f,0.72f,0.48f);}}
+        for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){enemy(enemyX[i],enemyZ[i],botType[i]);}if(lootDropAvailable[i]){float lr=lootDropType[i]==0?0.18f:(lootDropType[i]==1?0.62f:0.18f);float lg=lootDropType[i]==0?0.42f:(lootDropType[i]==1?0.18f:0.28f);float lb=lootDropType[i]==0?0.22f:(lootDropType[i]==1?0.16f:0.62f);box(lootDropX[i],0.35f,lootDropZ[i],0.65f,0.48f,0.65f,lr,lg,lb);box(lootDropX[i],0.61f,lootDropZ[i],0.42f,0.08f,0.42f,0.68f,0.72f,0.48f);}}
         for(int b=0;b<MAX_BULLETS;b++)if(bulletLife[b]>0)box(bulletX[b],1.35f,bulletZ[b],0.16f,0.16f,0.55f,1f,0.75f,0.18f);
         // visible supply crate with medical marking
         if(supplyAvailable){
