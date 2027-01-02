@@ -9,6 +9,9 @@ public sealed class BotWaveSpawner : MonoBehaviour
     [SerializeField] int randomSeed = 731204;
     [SerializeField] float minimumSpawnSpacing = 8f;
 
+    public int SpawnedCount { get; private set; }
+    public bool SpawnCompleted { get; private set; }
+
     IEnumerator Start()
     {
         // Let the procedural island create its Terrain before placing combatants.
@@ -18,7 +21,11 @@ public sealed class BotWaveSpawner : MonoBehaviour
             GameObject found = GameObject.FindGameObjectWithTag("Player");
             if (found) player = found.transform;
         }
-        if (!player) yield break;
+        if (!player)
+        {
+            SpawnCompleted = true;
+            yield break;
+        }
 
         Random.InitState(randomSeed);
         int spawned = 0;
@@ -45,7 +52,9 @@ public sealed class BotWaveSpawner : MonoBehaviour
             BotCombatAI ai = bot.AddComponent<BotCombatAI>();
             ai.Initialize(player);
             spawned++;
+            SpawnedCount = spawned;
         }
+        SpawnCompleted = true;
         if (spawned < botCount)
             Debug.LogWarning("Greystone bot spawner placed " + spawned + " of " + botCount + " bots. Try a wider spawn radius.");
     }
