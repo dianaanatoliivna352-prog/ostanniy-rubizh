@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using OstanniyRubizh.Arsenal;
-using OstanniyRubizh.Progression;
+using OstanniyRubizh.Progression;\nusing OstanniyRubizh.Localization;
 
 /// <summary>
 /// Runtime prototype menu for browsing all 70 catalogue entries and equipping
@@ -29,7 +29,7 @@ public sealed class ArsenalMenuBootstrap : MonoBehaviour
 
     void BuildOpenButton()
     {
-        Button open = MakeButton("АРСЕНАЛ", transform, new Vector2(.025f,.72f), new Vector2(.17f,.80f), 22);
+        Button open = MakeButton(L("arsenal.open", "АРСЕНАЛ"), transform, new Vector2(.025f,.72f), new Vector2(.17f,.80f), 22);
         open.onClick.AddListener(() => panel.SetActive(true));
     }
 
@@ -45,11 +45,11 @@ public sealed class ArsenalMenuBootstrap : MonoBehaviour
         Image background = panel.GetComponent<Image>();
         background.color = new Color(.035f,.045f,.055f,.97f);
 
-        Text heading = MakeText("АРСЕНАЛ — 70 ПРЕДМЕТІВ", panel.transform,
+        Text heading = MakeText(L("arsenal.title", "АРСЕНАЛ — 70 ПРЕДМЕТІВ"), panel.transform,
             new Vector2(.04f,.89f), new Vector2(.72f,.99f), 30, TextAnchor.MiddleLeft);
         heading.fontStyle = FontStyle.Bold;
 
-        Button close = MakeButton("ЗАКРИТИ", panel.transform,
+        Button close = MakeButton(L("ui.close", "ЗАКРИТИ"), panel.transform,
             new Vector2(.78f,.90f), new Vector2(.97f,.98f), 18);
         close.onClick.AddListener(() => panel.SetActive(false));
 
@@ -115,13 +115,13 @@ public sealed class ArsenalMenuBootstrap : MonoBehaviour
         selectedDetails = MakeText("Selected_Details", panel.transform,
             new Vector2(.53f,.37f), new Vector2(.96f,.70f), 19, TextAnchor.UpperLeft);
 
-        equipButton = MakeButton("ОБРАТИ ЗБРОЮ", panel.transform,
+        equipButton = MakeButton(L("arsenal.equip", "ОБРАТИ ЗБРОЮ"), panel.transform,
             new Vector2(.60f,.17f), new Vector2(.91f,.28f), 22);
         equipButton.onClick.AddListener(EquipSelected);
 
         Text note = MakeText("Progression_Note", panel.transform,
             new Vector2(.53f,.04f), new Vector2(.96f,.13f), 15, TextAnchor.MiddleLeft);
-        note.text = "Рівні відкриваються за усунення: 5 / 15 / 30 / 50. Без купівлі рівнів.";
+        note.text = L("arsenal.progression", "Рівні відкриваються за усунення: 5 / 15 / 30 / 50. Без купівлі рівнів.");
         note.color = new Color(.78f,.82f,.86f);
 
         panel.SetActive(false);
@@ -140,7 +140,7 @@ public sealed class ArsenalMenuBootstrap : MonoBehaviour
             (remaining > 0 ? "\nДо наступного рівня: " + remaining : "\nДосягнуто максимального рівня.");
         equipButton.interactable = item.Category != ArsenalCategory.Tactical;
         equipButton.GetComponentInChildren<Text>().text =
-            item.Category == ArsenalCategory.Tactical ? "ТАКТИЧНИЙ ПРЕДМЕТ" : "ОБРАТИ ЗБРОЮ";
+            item.Category == ArsenalCategory.Tactical ? L("arsenal.tactical", "ТАКТИЧНИЙ ПРЕДМЕТ") : L("arsenal.equip", "ОБРАТИ ЗБРОЮ");
     }
 
     void EquipSelected()
@@ -192,19 +192,24 @@ public sealed class ArsenalMenuBootstrap : MonoBehaviour
         return text;
     }
 
+    string L(string key, string fallback)
+    {
+        return LocalizationManager.Instance ? LocalizationManager.Instance.Get(key) : fallback;
+    }
+
     string CategoryName(ArsenalCategory category)
     {
         switch (category)
         {
-            case ArsenalCategory.AssaultRifle: return "Штурмова";
-            case ArsenalCategory.SubmachineGun: return "Пістолет-кулемет";
-            case ArsenalCategory.SniperRifle: return "Снайперська";
-            case ArsenalCategory.MarksmanRifle: return "Марксманська";
-            case ArsenalCategory.Shotgun: return "Дробовик";
-            case ArsenalCategory.LightMachineGun: return "Кулемет";
-            case ArsenalCategory.Sidearm: return "Пістолет";
-            case ArsenalCategory.Melee: return "Ближній бій";
-            default: return "Тактичне";
+            case ArsenalCategory.AssaultRifle: return L("arsenal.cat.assault", "Штурмова");
+            case ArsenalCategory.SubmachineGun: return L("arsenal.cat.smg", "Пістолет-кулемет");
+            case ArsenalCategory.SniperRifle: return L("arsenal.cat.sniper", "Снайперська");
+            case ArsenalCategory.MarksmanRifle: return L("arsenal.cat.marksman", "Марксманська");
+            case ArsenalCategory.Shotgun: return L("arsenal.cat.shotgun", "Дробовик");
+            case ArsenalCategory.LightMachineGun: return L("arsenal.cat.lmg", "Кулемет");
+            case ArsenalCategory.Sidearm: return L("arsenal.cat.sidearm", "Пістолет");
+            case ArsenalCategory.Melee: return L("arsenal.cat.melee", "Ближній бій");
+            default: return L("arsenal.cat.tactical", "Тактичне");
         }
     }
 }
