@@ -1,0 +1,45 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+public sealed class CombatHud : MonoBehaviour
+{
+    [SerializeField] ThirdPersonWeapon weapon;
+    Text ammoText;
+    Text reloadText;
+
+    void Awake()
+    {
+        ammoText = MakeText("Ammo", new Vector2(.80f,.035f), new Vector2(.98f,.12f), 30, TextAnchor.MiddleRight);
+        reloadText = MakeText("Reload_Status", new Vector2(.72f,.13f), new Vector2(.98f,.20f), 20, TextAnchor.MiddleRight);
+        GameObject crosshair = new GameObject("Crosshair", typeof(RectTransform), typeof(Text));
+        crosshair.transform.SetParent(transform, false);
+        RectTransform rect = crosshair.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(.48f,.48f); rect.anchorMax = new Vector2(.52f,.52f);
+        rect.offsetMin = Vector2.zero; rect.offsetMax = Vector2.zero;
+        Text text = crosshair.GetComponent<Text>();
+        text.text = "+"; text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        text.fontSize = 34; text.alignment = TextAnchor.MiddleCenter; text.color = Color.white;
+        text.raycastTarget = false;
+    }
+
+    Text MakeText(string name, Vector2 min, Vector2 max, int size, TextAnchor align)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Text));
+        go.transform.SetParent(transform, false);
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.anchorMin = min; rect.anchorMax = max; rect.offsetMin = Vector2.zero; rect.offsetMax = Vector2.zero;
+        Text text = go.GetComponent<Text>();
+        text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        text.fontSize = size; text.alignment = align; text.color = Color.white;
+        text.raycastTarget = false;
+        return text;
+    }
+
+    void Update()
+    {
+        if (!weapon) weapon = FindObjectOfType<ThirdPersonWeapon>();
+        if (!weapon) return;
+        ammoText.text = weapon.Magazine + " / " + weapon.ReserveAmmo;
+        reloadText.text = weapon.IsReloading ? "RELOADING..." : "";
+    }
+}
