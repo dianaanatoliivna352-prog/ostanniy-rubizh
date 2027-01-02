@@ -21,6 +21,7 @@ public static class GreystoneDemoSceneBuilder
         terrainRoot.AddComponent<GreystoneTerrainBootstrap>();
 
         GameObject player = new GameObject("Player");
+        player.tag = "Player";
         player.transform.position = new Vector3(0, 2, 0);
         CharacterController motor = player.AddComponent<CharacterController>();
         motor.height = 1.8f;
@@ -29,6 +30,7 @@ public static class GreystoneDemoSceneBuilder
         player.AddComponent<SoldierCharacterVisual>();
         player.AddComponent<ThirdPersonPlayerController>();
         player.AddComponent<ThirdPersonWeapon>();
+        player.AddComponent<CombatantHealth>();
 
         GameObject cameraObject = new GameObject("Main Camera");
         cameraObject.tag = "MainCamera";
@@ -52,6 +54,9 @@ public static class GreystoneDemoSceneBuilder
         hudScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         hudScaler.referenceResolution = new Vector2(1920, 1080);
         combatHud.AddComponent<GraphicRaycaster>();
+
+        GameObject botSpawner = new GameObject("Bot_Wave_Spawner");
+        botSpawner.AddComponent<BotWaveSpawner>();
 
         GameObject target = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         target.name = "Training_Target";
