@@ -12,14 +12,23 @@ public sealed class CombatantHealth : MonoBehaviour, IDamageable
     public float Maximum => maxHealth;
     public bool IsAlive => health > 0f;
 
-    void Awake() { health = maxHealth; }
+    void Awake()
+    {
+        maxHealth = IsFinite(maxHealth) ? Mathf.Max(1f, maxHealth) : 100f;
+        health = maxHealth;
+    }
+
+    static bool IsFinite(float value)
+    {
+        return !float.IsNaN(value) && !float.IsInfinity(value);
+    }
 
     public void ApplyDamage(float amount) { ApplyDamage(amount, null); }
 
     public void ApplyDamage(float amount, ThirdPersonWeapon sourceWeapon)
     {
-        if (!IsAlive) return;
-        health = Mathf.Max(0f, health - Mathf.Max(0f, amount));
+        if (!IsAlive || !IsFinite(amount) || amount <= 0f) return;
+        health = Mathf.Max(0f, health - amount);
         if (health <= 0f && !deathHandled)
         {
             deathHandled = true;
@@ -39,7 +48,8 @@ public sealed class CombatantHealth : MonoBehaviour, IDamageable
 
     public void Restore(float amount)
     {
-        health = Mathf.Min(maxHealth, health + Mathf.Max(0f, amount));
+        if (!IsFinite(amount) || amount <= 0f || !IsFinite(health)) return;
+        health = Mathf.Min(maxHealth, health + amount);
         if (health > 0f) deathHandled = false;
     }
 }
