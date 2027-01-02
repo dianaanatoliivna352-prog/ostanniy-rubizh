@@ -1,0 +1,210 @@
+using UnityEngine;
+using UnityEngine.UI;
+using OstanniyRubizh.Arsenal;
+using OstanniyRubizh.Progression;
+
+/// <summary>
+/// Runtime prototype menu for browsing all 70 catalogue entries and equipping
+/// a selected entry. Weapon mastery is earned through eliminations, not bought.
+/// This UI does not yet provide distinct 3D weapon models or tactical-item use.
+/// </summary>
+public sealed class ArsenalMenuBootstrap : MonoBehaviour
+{
+    ThirdPersonWeapon playerWeapon;
+    GameObject panel;
+    Text selectedTitle;
+    Text selectedDetails;
+    Button equipButton;
+    int selectedId = 1;
+    Font uiFont;
+
+    void Awake()
+    {
+        uiFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        playerWeapon = FindObjectOfType<ThirdPersonWeapon>();
+        BuildOpenButton();
+        BuildPanel();
+        SelectItem(ArsenalCatalog.FindById(selectedId));
+    }
+
+    void BuildOpenButton()
+    {
+        Button open = MakeButton("АРСЕНАЛ", transform, new Vector2(.025f,.72f), new Vector2(.17f,.80f), 22);
+        open.onClick.AddListener(() => panel.SetActive(true));
+    }
+
+    void BuildPanel()
+    {
+        panel = new GameObject("Arsenal_Menu_Panel", typeof(RectTransform), typeof(Image));
+        panel.transform.SetParent(transform, false);
+        RectTransform root = panel.GetComponent<RectTransform>();
+        root.anchorMin = new Vector2(.12f,.08f);
+        root.anchorMax = new Vector2(.88f,.92f);
+        root.offsetMin = Vector2.zero;
+        root.offsetMax = Vector2.zero;
+        Image background = panel.GetComponent<Image>();
+        background.color = new Color(.035f,.045f,.055f,.97f);
+
+        Text heading = MakeText("АРСЕНАЛ — 70 ПРЕДМЕТІВ", panel.transform,
+            new Vector2(.04f,.89f), new Vector2(.72f,.99f), 30, TextAnchor.MiddleLeft);
+        heading.fontStyle = FontStyle.Bold;
+
+        Button close = MakeButton("ЗАКРИТИ", panel.transform,
+            new Vector2(.78f,.90f), new Vector2(.97f,.98f), 18);
+        close.onClick.AddListener(() => panel.SetActive(false));
+
+        GameObject scrollObject = new GameObject("Item_List", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
+        scrollObject.transform.SetParent(panel.transform, false);
+        RectTransform scrollRectTransform = scrollObject.GetComponent<RectTransform>();
+        scrollRectTransform.anchorMin = new Vector2(.035f,.08f);
+        scrollRectTransform.anchorMax = new Vector2(.48f,.87f);
+        scrollRectTransform.offsetMin = Vector2.zero;
+        scrollRectTransform.offsetMax = Vector2.zero;
+        scrollObject.GetComponent<Image>().color = new Color(.08f,.095f,.11f,.95f);
+
+        GameObject viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
+        viewport.transform.SetParent(scrollObject.transform, false);
+        RectTransform viewportRect = viewport.GetComponent<RectTransform>();
+        viewportRect.anchorMin = Vector2.zero;
+        viewportRect.anchorMax = Vector2.one;
+        viewportRect.offsetMin = new Vector2(5,5);
+        viewportRect.offsetMax = new Vector2(-5,-5);
+        viewport.GetComponent<Image>().color = Color.white;
+        viewport.GetComponent<Mask>().showMaskGraphic = false;
+
+        GameObject content = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+        content.transform.SetParent(viewport.transform, false);
+        RectTransform contentRect = content.GetComponent<RectTransform>();
+        contentRect.anchorMin = new Vector2(0,1);
+        contentRect.anchorMax = new Vector2(1,1);
+        contentRect.pivot = new Vector2(.5f,1);
+        contentRect.anchoredPosition = Vector2.zero;
+        contentRect.sizeDelta = Vector2.zero;
+        VerticalLayoutGroup layout = content.GetComponent<VerticalLayoutGroup>();
+        layout.padding = new RectOffset(8,8,8,8);
+        layout.spacing = 5;
+        layout.childControlHeight = true;
+        layout.childControlWidth = true;
+        layout.childForceExpandHeight = false;
+        layout.childForceExpandWidth = true;
+        ContentSizeFitter fitter = content.GetComponent<ContentSizeFitter>();
+        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+
+        ScrollRect scroll = scrollObject.GetComponent<ScrollRect>();
+        scroll.viewport = viewportRect;
+        scroll.content = contentRect;
+        scroll.horizontal = false;
+        scroll.vertical = true;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+
+        foreach (ArsenalItem item in ArsenalCatalog.All)
+        {
+            ArsenalItem captured = item;
+            Button row = MakeButton(item.Id.ToString("00") + "  " + item.Name + "   ·   " + CategoryName(item.Category),
+                content.transform, Vector2.zero, Vector2.one, 17);
+            LayoutElement rowLayout = row.gameObject.AddComponent<LayoutElement>();
+            rowLayout.minHeight = 58;
+            rowLayout.preferredHeight = 58;
+            row.onClick.AddListener(() => SelectItem(captured));
+        }
+
+        selectedTitle = MakeText("Selected_Title", panel.transform,
+            new Vector2(.53f,.72f), new Vector2(.96f,.86f), 28, TextAnchor.MiddleLeft);
+        selectedTitle.fontStyle = FontStyle.Bold;
+        selectedDetails = MakeText("Selected_Details", panel.transform,
+            new Vector2(.53f,.37f), new Vector2(.96f,.70f), 19, TextAnchor.UpperLeft);
+
+        equipButton = MakeButton("ОБРАТИ ЗБРОЮ", panel.transform,
+            new Vector2(.60f,.17f), new Vector2(.91f,.28f), 22);
+        equipButton.onClick.AddListener(EquipSelected);
+
+        Text note = MakeText("Progression_Note", panel.transform,
+            new Vector2(.53f,.04f), new Vector2(.96f,.13f), 15, TextAnchor.MiddleLeft);
+        note.text = "Рівні відкриваються за усунення: 5 / 15 / 30 / 50. Без купівлі рівнів.";
+        note.color = new Color(.78f,.82f,.86f);
+
+        panel.SetActive(false);
+    }
+
+    void SelectItem(ArsenalItem item)
+    {
+        if (item == null) return;
+        selectedId = item.Id;
+        int eliminations = WeaponProgression.GetEliminations(item.Id);
+        WeaponEvolution tier = WeaponProgression.GetEvolution(item.Id);
+        int remaining = WeaponProgression.GetEliminationsToNextTier(item.Id);
+        selectedTitle.text = item.Name + "  ·  " + CategoryName(item.Category);
+        selectedDetails.text = item.Description + "\n\nРівень вигляду: " +
+            ArsenalCatalog.EvolutionNames[(int)tier] + "\nУсунень цією зброєю: " + eliminations +
+            (remaining > 0 ? "\nДо наступного рівня: " + remaining : "\nДосягнуто максимального рівня.");
+        equipButton.interactable = item.Category != ArsenalCategory.Tactical;
+        equipButton.GetComponentInChildren<Text>().text =
+            item.Category == ArsenalCategory.Tactical ? "ТАКТИЧНИЙ ПРЕДМЕТ" : "ОБРАТИ ЗБРОЮ";
+    }
+
+    void EquipSelected()
+    {
+        if (!playerWeapon) playerWeapon = FindObjectOfType<ThirdPersonWeapon>();
+        ArsenalItem item = ArsenalCatalog.FindById(selectedId);
+        if (playerWeapon && item != null && item.Category != ArsenalCategory.Tactical)
+        {
+            playerWeapon.EquipWeapon(item.Id);
+            panel.SetActive(false);
+        }
+    }
+
+    Button MakeButton(string caption, Transform parent, Vector2 min, Vector2 max, int fontSize)
+    {
+        GameObject go = new GameObject("Button_" + caption, typeof(RectTransform), typeof(Image), typeof(Button));
+        go.transform.SetParent(parent, false);
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.anchorMin = min; rect.anchorMax = max;
+        rect.offsetMin = Vector2.zero; rect.offsetMax = Vector2.zero;
+        Image image = go.GetComponent<Image>();
+        image.color = new Color(.12f,.16f,.19f,.98f);
+        Button button = go.GetComponent<Button>();
+        ColorBlock colors = button.colors;
+        colors.highlightedColor = new Color(.22f,.30f,.34f,1);
+        colors.pressedColor = new Color(.30f,.39f,.42f,1);
+        button.colors = colors;
+        Text label = MakeText("Label", go.transform, Vector2.zero, Vector2.one, fontSize, TextAnchor.MiddleCenter);
+        label.text = caption;
+        label.resizeTextForBestFit = true;
+        label.raycastTarget = false;
+        return button;
+    }
+
+    Text MakeText(string objectName, Transform parent, Vector2 min, Vector2 max, int size, TextAnchor anchor)
+    {
+        GameObject go = new GameObject(objectName, typeof(RectTransform), typeof(Text));
+        go.transform.SetParent(parent, false);
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.anchorMin = min; rect.anchorMax = max;
+        rect.offsetMin = new Vector2(8,4); rect.offsetMax = new Vector2(-8,-4);
+        Text text = go.GetComponent<Text>();
+        text.font = uiFont;
+        text.fontSize = size;
+        text.alignment = anchor;
+        text.color = Color.white;
+        text.horizontalOverflow = HorizontalWrapMode.Wrap;
+        text.verticalOverflow = VerticalWrapMode.Overflow;
+        return text;
+    }
+
+    string CategoryName(ArsenalCategory category)
+    {
+        switch (category)
+        {
+            case ArsenalCategory.AssaultRifle: return "Штурмова";
+            case ArsenalCategory.SubmachineGun: return "Пістолет-кулемет";
+            case ArsenalCategory.SniperRifle: return "Снайперська";
+            case ArsenalCategory.MarksmanRifle: return "Марксманська";
+            case ArsenalCategory.Shotgun: return "Дробовик";
+            case ArsenalCategory.LightMachineGun: return "Кулемет";
+            case ArsenalCategory.Sidearm: return "Пістолет";
+            case ArsenalCategory.Melee: return "Ближній бій";
+            default: return "Тактичне";
+        }
+    }
+}
