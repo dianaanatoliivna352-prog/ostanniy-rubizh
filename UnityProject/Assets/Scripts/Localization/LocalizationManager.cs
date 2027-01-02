@@ -35,6 +35,21 @@ namespace OstanniyRubizh.Localization
             ? DetectSystemLanguage() : selectedLanguage;
         public IReadOnlyList<GameLanguage> Languages => Supported;
 
+        static readonly string[] NativeLanguageNames =
+        {
+            "Українська", "English", "Polski", "Čeština", "Deutsch", "Français",
+            "Español", "Português", "Português (Brasil)", "Türkçe", "Русский",
+            "العربية", "日本語", "한국어", "简体中文", "हिन्दी", "Italiano"
+        };
+
+        public string GetLanguageDisplayName(GameLanguage language)
+        {
+            if (language == GameLanguage.Auto) return Get("menu.auto");
+            int index = Array.IndexOf(Supported, language);
+            return index >= 0 && index < NativeLanguageNames.Length
+                ? NativeLanguageNames[index] : language.ToString();
+        }
+
         void Awake()
         {
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
