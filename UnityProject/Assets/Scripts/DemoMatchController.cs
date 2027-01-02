@@ -10,6 +10,7 @@ public sealed class DemoMatchController : MonoBehaviour
     GameObject resultPanel;
     float timeRemaining;
     bool ended;
+    float spawnGrace = 2f;
 
     void Awake()
     {
@@ -92,14 +93,16 @@ public sealed class DemoMatchController : MonoBehaviour
         timeRemaining = Mathf.Max(0f, timeRemaining - Time.deltaTime);
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         CombatantHealth health = player ? player.GetComponent<CombatantHealth>() : null;
+        spawnGrace -= Time.deltaTime;
         int remainingBots = FindObjectsOfType<BotCombatAI>().Length;
         int defeated = Mathf.Max(0, targetBotEliminations - remainingBots);
+        int wholeSeconds = Mathf.CeilToInt(timeRemaining);
         objectiveText.text = "GREYSTONE  •  BOTS " + defeated + "/" + targetBotEliminations +
-            "  •  " + Mathf.CeilToInt(timeRemaining / 60f) + ":" + Mathf.CeilToInt(timeRemaining % 60f).ToString("00");
+            "  •  " + (wholeSeconds / 60) + ":" + (wholeSeconds % 60).ToString("00");
 
         if (!health || !health.IsAlive)
             Finish("DEFEAT", "You were eliminated.");
-        else if (remainingBots == 0)
+        else if (spawnGrace <= 0f && remainingBots == 0)
             Finish("VICTORY", "All hostile bots eliminated.");
         else if (timeRemaining <= 0f)
             Finish("TIME UP", "The demo round has ended.");
