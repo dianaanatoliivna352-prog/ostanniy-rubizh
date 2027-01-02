@@ -33,7 +33,7 @@ import java.util.Map;
 public class MainActivity extends Activity {
     private GameSurface game;
     private TextView hud, crosshairOverlay, outfitLabel, weatherLabel, fireLabel, medkitLabel, reloadLabel, lootLabel, inventoryLabel, inventoryPanel, mapLabel, mapPanel, shopLabel, shopBalance;
-    private LinearLayout shopPanel, reportPanel, committeePanel, ownerPanel, trainingPanel, weeklyPanel, profilePanel;
+    private LinearLayout shopPanel, reportPanel, committeePanel, ownerPanel, trainingPanel, weeklyPanel, profilePanel, modePanel;
     private EditText nicknameInput;
     private TextView profileNameLabel;
     private TextView weeklyCountdown;
@@ -123,6 +123,19 @@ public class MainActivity extends Activity {
             shopPanel.setVisibility(View.GONE);
         });
         controls.addView(profileButton);
+        TextView modeButton = makeButton("РЕЖИМ ГРИ: " + getModeDisplayName());
+        modeButton.setOnClickListener(v -> {
+            boolean open = modePanel.getVisibility() != View.VISIBLE;
+            modePanel.setVisibility(open ? View.VISIBLE : View.GONE);
+            profilePanel.setVisibility(View.GONE);
+            trainingPanel.setVisibility(View.GONE);
+            weeklyPanel.setVisibility(View.GONE);
+            reportPanel.setVisibility(View.GONE);
+            committeePanel.setVisibility(View.GONE);
+            ownerPanel.setVisibility(View.GONE);
+            shopPanel.setVisibility(View.GONE);
+        });
+        controls.addView(modeButton);
         TextView trainingButton = makeButton("НАВЧАЛЬНИЙ ДВІР");
         trainingButton.setOnClickListener(v -> {
             boolean open = trainingPanel.getVisibility() != View.VISIBLE;
@@ -430,6 +443,50 @@ public class MainActivity extends Activity {
         profileParams.setMargins(24, 24, 24, 24);
         root.addView(profilePanel, profileParams);
 
+        modePanel = new LinearLayout(this);
+        modePanel.setOrientation(LinearLayout.VERTICAL);
+        modePanel.setPadding(24, 22, 24, 22);
+        modePanel.setBackgroundColor(0xF01B2923);
+        TextView modeTitle = new TextView(this);
+        modeTitle.setText("ОБЕРИ РЕЖИМ ГРИ");
+        modeTitle.setTextColor(0xFFFFD76A);
+        modeTitle.setTextSize(20);
+        modeTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        modePanel.addView(modeTitle);
+        TextView modeHint = new TextView(this);
+        modeHint.setText("СОЛО — кожен сам за себе. ДУО — гра удвох із другом. СКВАД — команда з п’яти гравців.");
+        modeHint.setTextColor(Color.WHITE);
+        modeHint.setTextSize(14);
+        modeHint.setPadding(0, 12, 0, 14);
+        modePanel.addView(modeHint);
+        String[] modeKeys = {"solo", "duo", "squad"};
+        String[] modeNames = {"СОЛО", "ДУО", "СКВАД • 5 ГРАВЦІВ"};
+        for (int i = 0; i < modeKeys.length; i++) {
+            final String key = modeKeys[i];
+            final String name = modeNames[i];
+            TextView choice = makeButton(name);
+            choice.setOnClickListener(v -> {
+                gamePrefs.edit().putString("game_mode", key).apply();
+                modeButton.setText("РЕЖИМ ГРИ: " + getModeDisplayName());
+                modePanel.setVisibility(View.GONE);
+                Toast.makeText(this, "Обрано режим: " + getModeDisplayName(), Toast.LENGTH_SHORT).show();
+            });
+            modePanel.addView(choice);
+        }
+        TextView modeServerNote = new TextView(this);
+        modeServerNote.setText("Вибір режиму збережено на пристрої. Онлайн-підбір суперників, запрошення друга та команди запрацюють після підключення сервера. Сам вибір поки не змінює склад ботів або матч.");
+        modeServerNote.setTextColor(0xFFD6DED8);
+        modeServerNote.setTextSize(11);
+        modeServerNote.setPadding(0, 12, 0, 10);
+        modePanel.addView(modeServerNote);
+        TextView modeClose = makeButton("ЗАКРИТИ");
+        modeClose.setOnClickListener(v -> modePanel.setVisibility(View.GONE));
+        modePanel.addView(modeClose);
+        modePanel.setVisibility(View.GONE);
+        FrameLayout.LayoutParams modeParams = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
+        modeParams.setMargins(24, 24, 24, 24);
+        root.addView(modePanel, modeParams);
+
         trainingPanel = new LinearLayout(this);
         trainingPanel.setOrientation(LinearLayout.VERTICAL);
         trainingPanel.setPadding(22, 18, 22, 18);
@@ -625,6 +682,12 @@ public class MainActivity extends Activity {
         setContentView(root);
         initBilling();
         handler.post(refresh);
+    }
+    private String getModeDisplayName() {
+        String mode = gamePrefs == null ? "solo" : gamePrefs.getString("game_mode", "solo");
+        if ("duo".equals(mode)) return "ДУО";
+        if ("squad".equals(mode)) return "СКВАД • 5";
+        return "СОЛО";
     }
     private void updateCrosshair() {
         if (crosshairOverlay == null) return;
