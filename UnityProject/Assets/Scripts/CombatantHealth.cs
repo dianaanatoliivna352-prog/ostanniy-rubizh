@@ -1,9 +1,11 @@
+using System;
 using UnityEngine;
 using OstanniyRubizh.Arsenal;
 using OstanniyRubizh.Loot;
 
 public sealed class CombatantHealth : MonoBehaviour, IDamageable
 {
+    public static event Action<string, string, string> EliminationReported;
     [SerializeField] float maxHealth = 100f;
     [SerializeField] bool destroyOnDeath;
     float health;
@@ -26,6 +28,8 @@ public sealed class CombatantHealth : MonoBehaviour, IDamageable
             if (sourceWeapon != null)
             {
                 sourceWeapon.RecordElimination();
+                EliminationReported?.Invoke(sourceWeapon.gameObject.name, gameObject.name,
+                    sourceWeapon.EquippedItem != null ? sourceWeapon.EquippedItem.Name : "Weapon");
                 KillBoxVisual.Spawn(transform.position, sourceWeapon.EquippedItem, sourceWeapon.EquippedEvolution);
             }
             if (destroyOnDeath) Destroy(gameObject);
