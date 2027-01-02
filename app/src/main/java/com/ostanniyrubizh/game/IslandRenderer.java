@@ -72,8 +72,13 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         if(appliedWeather!=weather)setSky();
         float dt=0.016f;time+=dt;
         if(health>0){
-            playerX+=(-moveX*(float)Math.sin(cameraAngle)+moveY*(float)Math.cos(cameraAngle))*3.4f*dt;
-            playerZ+=(-moveX*(float)Math.cos(cameraAngle)-moveY*(float)Math.sin(cameraAngle))*3.4f*dt;
+            float stepX=(-moveX*(float)Math.sin(cameraAngle)+moveY*(float)Math.cos(cameraAngle))*3.4f*dt;
+            float stepZ=(-moveX*(float)Math.cos(cameraAngle)-moveY*(float)Math.sin(cameraAngle))*3.4f*dt;
+            float nextX=Math.max(-29,Math.min(29,playerX+stepX));
+            float nextZ=Math.max(-29,Math.min(29,playerZ+stepZ));
+            // Solid building walls: allow sliding along a wall instead of walking through it.
+            if(!blocked(nextX,playerZ))playerX=nextX;
+            if(!blocked(playerX,nextZ))playerZ=nextZ;
         }else{moveX=0;moveY=0;}
         playerX=Math.max(-29,Math.min(29,playerX));playerZ=Math.max(-29,Math.min(29,playerZ));
         int activeEnemies=0;
@@ -123,6 +128,30 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
             box(6,1.02f,7.31f,0.18f,0.04f,0.04f,0.80f,0.12f,0.10f);
             box(6,1.02f,7.31f,0.04f,0.04f,0.28f,0.80f,0.12f,0.10f);
         }
+    }
+    private boolean blocked(float x,float z){
+        final float radius=0.58f;
+        // Main Greystone settlement.
+        float[] bx={-12f,-3f,9f,15f,-15f};
+        float[] bz={-13f,-15f,-12f,4f,12f};
+        float[] bw={7f,6f,8f,5f,6f};
+        float[] bd={6f,5f,7f,6f,5f};
+        for(int i=0;i<bx.length;i++){
+            if(Math.abs(x-bx[i])<bw[i]*0.5f+radius && Math.abs(z-bz[i])<bd[i]*0.5f+radius)return true;
+        }
+        // Buildings in the outer districts.
+        float[][] sites={{0,-24},{9,-22},{18,-16},{24,-7},{24,5},{20,16},{10,23},{-3,24},{-14,20},{-23,12},{-25,0},{-22,-12},{-15,-20},{-7,-23},{5,13},{-8,7}};
+        for(int i=0;i<sites.length;i++){
+            float w=2.8f+(i%3)*0.8f;
+            float d=2.8f+(i%2)*1.0f;
+            if(Math.abs(x-sites[i][0])<w*0.5f+radius && Math.abs(z-sites[i][1])<d*0.5f+radius)return true;
+        }
+        // Sealed bunker structures are solid too.
+        float[][] bunkers={{-24,-23},{23,22},{-24,23}};
+        for(float[] p:bunkers){
+            if(Math.abs(x-p[0])<2.15f+radius && Math.abs(z-p[1])<2.15f+radius)return true;
+        }
+        return false;
     }
     private void secret(float x,float z){
         box(x,0.45f,z,3.4f,0.9f,3.4f,0.18f,0.20f,0.19f);
