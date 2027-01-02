@@ -462,6 +462,14 @@ public class MainActivity extends Activity {
         weeklyRules.setTextSize(14);
         weeklyRules.setPadding(0, 14, 0, 14);
         weeklyPanel.addView(weeklyRules);
+        TextView goldenAward = new TextView(this);
+        goldenAward.setText("ЗОЛОТИЙ ПОДАРУНОК • ОСОБЛИВІ ДНІ\n\nНа день народження засновниці (12 липня), день народження ChatGPT та день народження гри ми обираємо одного найактивнішого гравця. Він отримує золотий костюм на власний вибір.\n\nПереможця спільно обирають засновниця та ChatGPT. Один золотий костюм — на кожну з трьох подій.");
+        goldenAward.setTextColor(0xFFFFD76A);
+        goldenAward.setTextSize(14);
+        goldenAward.setTypeface(Typeface.DEFAULT_BOLD);
+        goldenAward.setPadding(14, 14, 14, 14);
+        goldenAward.setBackgroundColor(0xCC304238);
+        weeklyPanel.addView(goldenAward);
         weeklyCountdown = new TextView(this);
         weeklyCountdown.setTextColor(0xFFFFD76A);
         weeklyCountdown.setTextSize(16);
