@@ -33,7 +33,7 @@ import java.util.Map;
 public class MainActivity extends Activity {
     private GameSurface game;
     private TextView hud, crosshairOverlay, outfitLabel, weatherLabel, fireLabel, medkitLabel, reloadLabel, lootLabel, inventoryLabel, inventoryPanel, mapLabel, mapPanel, shopLabel, shopBalance;
-    private LinearLayout shopPanel, reportPanel, committeePanel, ownerPanel, trainingPanel, weeklyPanel, profilePanel, modePanel;
+    private LinearLayout shopPanel, reportPanel, committeePanel, ownerPanel, trainingPanel, weeklyPanel, profilePanel, modePanel, friendsPanel;
     private EditText nicknameInput;
     private TextView profileNameLabel;
     private TextView weeklyCountdown;
@@ -136,6 +136,20 @@ public class MainActivity extends Activity {
             shopPanel.setVisibility(View.GONE);
         });
         controls.addView(modeButton);
+        TextView friendsButton = makeButton("ДРУЗІ / ЗАПРОСИТИ");
+        friendsButton.setOnClickListener(v -> {
+            boolean open = friendsPanel.getVisibility() != View.VISIBLE;
+            friendsPanel.setVisibility(open ? View.VISIBLE : View.GONE);
+            modePanel.setVisibility(View.GONE);
+            profilePanel.setVisibility(View.GONE);
+            trainingPanel.setVisibility(View.GONE);
+            weeklyPanel.setVisibility(View.GONE);
+            reportPanel.setVisibility(View.GONE);
+            committeePanel.setVisibility(View.GONE);
+            ownerPanel.setVisibility(View.GONE);
+            shopPanel.setVisibility(View.GONE);
+        });
+        controls.addView(friendsButton);
         TextView trainingButton = makeButton("НАВЧАЛЬНИЙ ДВІР");
         trainingButton.setOnClickListener(v -> {
             boolean open = trainingPanel.getVisibility() != View.VISIBLE;
@@ -486,6 +500,63 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams modeParams = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
         modeParams.setMargins(24, 24, 24, 24);
         root.addView(modePanel, modeParams);
+
+        friendsPanel = new LinearLayout(this);
+        friendsPanel.setOrientation(LinearLayout.VERTICAL);
+        friendsPanel.setPadding(24, 22, 24, 22);
+        friendsPanel.setBackgroundColor(0xF01B2923);
+        TextView friendsTitle = new TextView(this);
+        friendsTitle.setText("ДРУЗІ • ЗАПРОШЕННЯ В ДУО");
+        friendsTitle.setTextColor(0xFFFFD76A);
+        friendsTitle.setTextSize(19);
+        friendsTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        friendsPanel.addView(friendsTitle);
+        TextView friendsHint = new TextView(this);
+        friendsHint.setText("Введи точний ігровий нік друга. Запит поки збережеться на цьому пристрої — доставлення запрошення та прийняття другом запрацюють після підключення онлайн-сервера.");
+        friendsHint.setTextColor(Color.WHITE);
+        friendsHint.setTextSize(13);
+        friendsHint.setPadding(0, 10, 0, 12);
+        friendsPanel.addView(friendsHint);
+        EditText friendNicknameInput = new EditText(this);
+        friendNicknameInput.setSingleLine(true);
+        friendNicknameInput.setHint("Нік твого друга");
+        friendNicknameInput.setTextColor(Color.WHITE);
+        friendNicknameInput.setHintTextColor(0xFFB9C6BE);
+        friendNicknameInput.setBackgroundColor(0xFF35463D);
+        friendsPanel.addView(friendNicknameInput);
+        TextView friendRequestStatus = new TextView(this);
+        friendRequestStatus.setTextColor(0xFFFFD76A);
+        friendRequestStatus.setTextSize(12);
+        friendRequestStatus.setPadding(0, 10, 0, 8);
+        friendsPanel.addView(friendRequestStatus);
+        TextView sendFriendRequest = makeButton("ЗБЕРЕГТИ ЗАПИТ НА ДУО");
+        sendFriendRequest.setOnClickListener(v -> {
+            String friendNick = friendNicknameInput.getText().toString().trim();
+            if (friendNick.length() < 3 || friendNick.length() > 16 || !friendNick.matches("[\\\\p{L}0-9_ ]+")) {
+                Toast.makeText(this, "Перевір нік: 3–16 символів, літери, цифри, пробіл або _. ", Toast.LENGTH_LONG).show();
+                return;
+            }
+            String pending = gamePrefs.getString("local_duo_requests", "");
+            boolean exists = false;
+            for (String saved : pending.split("\\n")) if (saved.equalsIgnoreCase(friendNick)) exists = true;
+            if (!exists) {
+                pending = pending.isEmpty() ? friendNick : pending + "\\n" + friendNick;
+                gamePrefs.edit().putString("local_duo_requests", pending).apply();
+            }
+            friendRequestStatus.setText("Локально збережені запити: " + pending.replace("\\n", ", "));
+            friendNicknameInput.setText("");
+            Toast.makeText(this, "Запит збережено локально. Друг його ще не отримав — потрібен сервер.", Toast.LENGTH_LONG).show();
+        });
+        friendsPanel.addView(sendFriendRequest);
+        String savedRequests = gamePrefs.getString("local_duo_requests", "");
+        friendRequestStatus.setText(savedRequests.isEmpty() ? "Запитів ще немає." : "Локально збережені запити: " + savedRequests.replace("\\n", ", "));
+        TextView friendsClose = makeButton("ЗАКРИТИ");
+        friendsClose.setOnClickListener(v -> friendsPanel.setVisibility(View.GONE));
+        friendsPanel.addView(friendsClose);
+        friendsPanel.setVisibility(View.GONE);
+        FrameLayout.LayoutParams friendsParams = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
+        friendsParams.setMargins(24, 24, 24, 24);
+        root.addView(friendsPanel, friendsParams);
 
         trainingPanel = new LinearLayout(this);
         trainingPanel.setOrientation(LinearLayout.VERTICAL);
