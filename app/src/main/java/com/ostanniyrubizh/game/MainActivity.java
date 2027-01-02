@@ -33,7 +33,9 @@ import java.util.Map;
 public class MainActivity extends Activity {
     private GameSurface game;
     private TextView hud, crosshairOverlay, outfitLabel, weatherLabel, fireLabel, medkitLabel, reloadLabel, lootLabel, inventoryLabel, inventoryPanel, mapLabel, mapPanel, shopLabel, shopBalance;
-    private LinearLayout shopPanel, reportPanel, committeePanel, ownerPanel, trainingPanel, weeklyPanel;
+    private LinearLayout shopPanel, reportPanel, committeePanel, ownerPanel, trainingPanel, weeklyPanel, profilePanel;
+    private EditText nicknameInput;
+    private TextView profileNameLabel;
     private TextView weeklyCountdown;
     private EditText reportPlayerInput, reportDetailsInput;
     private Spinner reportReasonSpinner;
@@ -110,6 +112,17 @@ public class MainActivity extends Activity {
         weatherLabel.setOnClickListener(v -> onGameThread(() -> { game.renderer.nextWeather(); runOnUiThread(this::updateLabels); }));
         controls.addView(outfitLabel);
         controls.addView(weatherLabel);
+        TextView profileButton = makeButton("ПРОФІЛЬ ГРАВЦЯ");
+        profileButton.setOnClickListener(v -> {
+            profilePanel.setVisibility(profilePanel.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+            trainingPanel.setVisibility(View.GONE);
+            weeklyPanel.setVisibility(View.GONE);
+            reportPanel.setVisibility(View.GONE);
+            committeePanel.setVisibility(View.GONE);
+            ownerPanel.setVisibility(View.GONE);
+            shopPanel.setVisibility(View.GONE);
+        });
+        controls.addView(profileButton);
         TextView trainingButton = makeButton("НАВЧАЛЬНИЙ ДВІР");
         trainingButton.setOnClickListener(v -> {
             boolean open = trainingPanel.getVisibility() != View.VISIBLE;
@@ -354,6 +367,68 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams ownerParams = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
         ownerParams.setMargins(24, 24, 24, 24);
         root.addView(ownerPanel, ownerParams);
+
+        profilePanel = new LinearLayout(this);
+        profilePanel.setOrientation(LinearLayout.VERTICAL);
+        profilePanel.setPadding(24, 20, 24, 20);
+        profilePanel.setBackgroundColor(0xF01B2923);
+        TextView profileTitle = new TextView(this);
+        profileTitle.setText("СТВОРЕННЯ ПЕРСОНАЖА");
+        profileTitle.setTextColor(0xFFFFD76A);
+        profileTitle.setTextSize(20);
+        profileTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        profilePanel.addView(profileTitle);
+        TextView profileHint = new TextView(this);
+        profileHint.setText("Придумай ім’я, яке бачитимуть інші гравці. Воно має бути унікальним після підключення онлайн-сервера.");
+        profileHint.setTextColor(Color.WHITE);
+        profileHint.setTextSize(14);
+        profileHint.setPadding(0, 12, 0, 12);
+        profilePanel.addView(profileHint);
+        nicknameInput = new EditText(this);
+        nicknameInput.setSingleLine(true);
+        nicknameInput.setHint("Ім’я персонажа");
+        nicknameInput.setTextColor(Color.WHITE);
+        nicknameInput.setHintTextColor(0xFFB9C6BE);
+        nicknameInput.setText(gamePrefs.getString("player_nickname", ""));
+        nicknameInput.setPadding(14, 12, 14, 12);
+        nicknameInput.setBackgroundColor(0xFF35463D);
+        profilePanel.addView(nicknameInput);
+        TextView saveProfile = makeButton("ЗБЕРЕГТИ ІМ’Я");
+        saveProfile.setOnClickListener(v -> {
+            String nickname = nicknameInput.getText().toString().trim();
+            if (nickname.length() < 3 || nickname.length() > 16) {
+                Toast.makeText(this, "Ім’я має містити від 3 до 16 символів.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            if (!nickname.matches("[\\p{L}0-9_ ]+")) {
+                Toast.makeText(this, "Дозволені літери, цифри, пробіл і нижнє підкреслення.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            gamePrefs.edit().putString("player_nickname", nickname).apply();
+            if (profileNameLabel != null) profileNameLabel.setText("ГРАВЕЦЬ: " + nickname);
+            Toast.makeText(this, "Ім’я персонажа збережено на цьому пристрої.", Toast.LENGTH_LONG).show();
+            profilePanel.setVisibility(View.GONE);
+        });
+        profilePanel.addView(saveProfile);
+        profileNameLabel = new TextView(this);
+        profileNameLabel.setTextColor(0xFFFFD76A);
+        profileNameLabel.setTextSize(13);
+        profileNameLabel.setPadding(0, 10, 0, 0);
+        profileNameLabel.setText(gamePrefs.getString("player_nickname", "").isEmpty() ? "ПЕРСОНАЖ ЩЕ НЕ СТВОРЕНИЙ" : "ГРАВЕЦЬ: " + gamePrefs.getString("player_nickname", ""));
+        profilePanel.addView(profileNameLabel);
+        TextView authNote = new TextView(this);
+        authNote.setText("Це поки локальний профіль. Реєстрація через пошту, пароль, підтвердження адреси, унікальні ніки між усіма гравцями та відновлення пароля запрацюють після створення захищеного сервера. Не вводь тут пароль від пошти.");
+        authNote.setTextColor(0xFFD6DED8);
+        authNote.setTextSize(11);
+        authNote.setPadding(0, 12, 0, 8);
+        profilePanel.addView(authNote);
+        TextView closeProfile = makeButton("ЗАКРИТИ");
+        closeProfile.setOnClickListener(v -> profilePanel.setVisibility(View.GONE));
+        profilePanel.addView(closeProfile);
+        profilePanel.setVisibility(gamePrefs.getString("player_nickname", "").isEmpty() ? View.VISIBLE : View.GONE);
+        FrameLayout.LayoutParams profileParams = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
+        profileParams.setMargins(24, 24, 24, 24);
+        root.addView(profilePanel, profileParams);
 
         trainingPanel = new LinearLayout(this);
         trainingPanel.setOrientation(LinearLayout.VERTICAL);
