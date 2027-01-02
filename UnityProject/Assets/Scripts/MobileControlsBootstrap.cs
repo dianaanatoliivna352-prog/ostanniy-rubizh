@@ -34,8 +34,7 @@ public sealed class MobileControlsBootstrap : MonoBehaviour
         Image knob = Panel("Stick_Knob", stick.transform, new Vector2(.5f,.5f), new Vector2(.5f,.5f), new Color(.75f,.80f,.72f,.52f)).GetComponent<Image>();
         RectTransform knobRect = knob.rectTransform;
         knobRect.sizeDelta = new Vector2(82,82);
-        typeof(MobileMoveStick).GetField("knob", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(move, knobRect);
-        typeof(MobileMoveStick).GetField("baseArea", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(move, stickRect);
+        move.Configure(stickRect, knobRect);
 
         Action("SPRINT", MobileActionButton.Action.Sprint, new Vector2(.79f,.16f), new Vector2(.91f,.29f));
         Action("JUMP", MobileActionButton.Action.Jump, new Vector2(.88f,.34f), new Vector2(.98f,.48f));
