@@ -163,7 +163,7 @@ public sealed class ArsenalMenuBootstrap : MonoBehaviour
         WeaponEvolution tier = WeaponProgression.GetEvolution(item.Id);
         int remaining = WeaponProgression.GetEliminationsToNextTier(item.Id);
         selectedTitle.text = item.Name + "  ·  " + CategoryName(item.Category);
-        selectedDetails.text = item.Description + "\n\n" + L("arsenal.appearance", "Рівень вигляду:") + " " +
+        selectedDetails.text = L("arsenal.description", item.Description) + "\n\n" + L("arsenal.appearance", "Рівень вигляду:") + " " +
             L("arsenal.tier." + tier.ToString().ToLowerInvariant(), ArsenalCatalog.EvolutionNames[(int)tier]) +
             "\n" + L("arsenal.eliminations", "Усунень цією зброєю:") + " " + eliminations +
             (remaining > 0 ? "\n" + L("arsenal.remaining", "До наступного рівня:") + " " + remaining :
