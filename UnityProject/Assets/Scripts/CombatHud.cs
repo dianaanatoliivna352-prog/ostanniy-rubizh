@@ -9,6 +9,7 @@ public sealed class CombatHud : MonoBehaviour
     Text reloadText;
     Text healthText;
     Text weaponMasteryText;
+    Text crosshairText;
 
     void Awake()
     {
@@ -21,10 +22,10 @@ public sealed class CombatHud : MonoBehaviour
         RectTransform rect = crosshair.GetComponent<RectTransform>();
         rect.anchorMin = new Vector2(.48f,.48f); rect.anchorMax = new Vector2(.52f,.52f);
         rect.offsetMin = Vector2.zero; rect.offsetMax = Vector2.zero;
-        Text text = crosshair.GetComponent<Text>();
-        text.text = "+"; text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-        text.fontSize = 34; text.alignment = TextAnchor.MiddleCenter; text.color = Color.white;
-        text.raycastTarget = false;
+        crosshairText = crosshair.GetComponent<Text>();
+        crosshairText.text = "+"; crosshairText.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        crosshairText.fontSize = 34; crosshairText.alignment = TextAnchor.MiddleCenter; crosshairText.color = Color.white;
+        crosshairText.raycastTarget = false;
     }
 
     Text MakeText(string name, Vector2 min, Vector2 max, int size, TextAnchor align)
@@ -42,6 +43,14 @@ public sealed class CombatHud : MonoBehaviour
 
     void Update()
     {
+        bool touch = Application.isMobilePlatform || MobileInputState.IsTouchMode;
+        bool aiming = touch ? CombatInputState.AimHeld : Input.GetMouseButton(1);
+        if (crosshairText)
+        {
+            crosshairText.text = aiming ? "·" : "+";
+            crosshairText.fontSize = aiming ? 24 : 34;
+            crosshairText.color = aiming ? new Color(1f, 1f, 1f, .82f) : Color.white;
+        }
         if (!weapon) weapon = FindObjectOfType<ThirdPersonWeapon>();
         if (!playerHealth) 
         {
