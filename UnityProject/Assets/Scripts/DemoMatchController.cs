@@ -11,10 +11,13 @@ public sealed class DemoMatchController : MonoBehaviour
     float timeRemaining;
     bool ended;
     float spawnGrace = 2f;
+    BotWaveSpawner botSpawner;
+    bool spawnResultApplied;
 
     void Awake()
     {
         timeRemaining = Mathf.Max(30f, matchDuration);
+        botSpawner = FindObjectOfType<BotWaveSpawner>();
         BuildObjective();
         BuildResultPanel();
     }
@@ -95,14 +98,21 @@ public sealed class DemoMatchController : MonoBehaviour
         CombatantHealth health = player ? player.GetComponent<CombatantHealth>() : null;
         spawnGrace -= Time.deltaTime;
         int remainingBots = FindObjectsOfType<BotCombatAI>().Length;
-        int defeated = Mathf.Max(0, targetBotEliminations - remainingBots);
+        if (!spawnResultApplied && botSpawner && botSpawner.SpawnCompleted)
+        {
+            targetBotEliminations = botSpawner.SpawnedCount;
+            spawnResultApplied = true;
+            if (targetBotEliminations == 0)
+                Debug.LogError("Greystone demo round cannot start: no bots were spawned.");
+        }
+        int defeated = spawnResultApplied ? Mathf.Clamp(targetBotEliminations - remainingBots, 0, targetBotEliminations) : 0;
         int wholeSeconds = Mathf.CeilToInt(timeRemaining);
         objectiveText.text = "GREYSTONE  •  BOTS " + defeated + "/" + targetBotEliminations +
             "  •  " + (wholeSeconds / 60) + ":" + (wholeSeconds % 60).ToString("00");
 
         if (!health || !health.IsAlive)
             Finish("DEFEAT", "You were eliminated.");
-        else if (spawnGrace <= 0f && remainingBots == 0)
+        else if (spawnGrace <= 0f && spawnResultApplied && targetBotEliminations > 0 && remainingBots == 0)
             Finish("VICTORY", "All hostile bots eliminated.");
         else if (timeRemaining <= 0f)
             Finish("TIME UP", "The demo round has ended.");
