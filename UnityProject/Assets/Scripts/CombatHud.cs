@@ -60,7 +60,13 @@ public sealed class CombatHud : MonoBehaviour
         if (weapon)
         {
             ammoText.text = weapon.Magazine + " / " + weapon.ReserveAmmo;
-            reloadText.text = weapon.IsReloading ? "RELOADING..." : "";
+            ammoText.color = weapon.Magazine <= 5
+                ? new Color(1f, .28f, .22f, 1f)
+                : weapon.ReserveAmmo <= 0
+                    ? new Color(1f, .68f, .22f, 1f)
+                    : Color.white;
+            reloadText.text = weapon.IsReloading ? "RELOADING..." :
+                weapon.Magazine == 0 && weapon.ReserveAmmo == 0 ? "NO AMMO" : "";
             var item = weapon.EquippedItem;
             if (item != null)
             {
@@ -72,6 +78,15 @@ public sealed class CombatHud : MonoBehaviour
             }
         }
         if (playerHealth)
+        {
+            float healthRatio = playerHealth.Maximum > 0f
+                ? playerHealth.Current / playerHealth.Maximum : 0f;
             healthText.text = "HP  " + Mathf.CeilToInt(playerHealth.Current) + " / " + Mathf.CeilToInt(playerHealth.Maximum);
+            healthText.color = healthRatio <= .25f
+                ? new Color(1f, .28f, .22f, 1f)
+                : healthRatio <= .5f
+                    ? new Color(1f, .72f, .25f, 1f)
+                    : Color.white;
+        }
     }
 }
