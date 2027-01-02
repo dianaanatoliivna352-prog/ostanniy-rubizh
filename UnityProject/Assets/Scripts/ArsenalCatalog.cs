@@ -167,14 +167,72 @@ namespace OstanniyRubizh.Arsenal
             }
 
             var ids = new HashSet<int>();
+            var categoryCounts = new Dictionary<ArsenalCategory, int>();
             for (int i = 0; i < Items.Length; i++)
             {
-                if (!ids.Add(Items[i].Id))
+                ArsenalItem item = Items[i];
+                if (item == null)
                 {
-                    Debug.LogError("Duplicate arsenal item id: " + Items[i].Id);
+                    Debug.LogError("Arsenal catalogue contains a null entry at index " + i);
+                    return false;
+                }
+
+                if (item.Id < 1 || item.Id > ExpectedItemCount || !ids.Add(item.Id))
+                {
+                    Debug.LogError("Invalid or duplicate arsenal item id: " + item.Id);
+                    return false;
+                }
+
+                if (string.IsNullOrWhiteSpace(item.Name) || string.IsNullOrWhiteSpace(item.Description))
+                {
+                    Debug.LogError("Arsenal item " + item.Id + " is missing its name or description.");
+                    return false;
+                }
+
+                if (!Enum.IsDefined(typeof(ArsenalCategory), item.Category))
+                {
+                    Debug.LogError("Arsenal item " + item.Id + " has an unknown category.");
+                    return false;
+                }
+
+                if (!categoryCounts.ContainsKey(item.Category))
+                    categoryCounts[item.Category] = 0;
+                categoryCounts[item.Category]++;
+            }
+
+            for (int id = 1; id <= ExpectedItemCount; id++)
+            {
+                if (!ids.Contains(id))
+                {
+                    Debug.LogError("Arsenal catalogue is missing item id: " + id);
                     return false;
                 }
             }
+
+            var expected = new Dictionary<ArsenalCategory, int>
+            {
+                { ArsenalCategory.AssaultRifle, 12 },
+                { ArsenalCategory.SubmachineGun, 8 },
+                { ArsenalCategory.SniperRifle, 8 },
+                { ArsenalCategory.MarksmanRifle, 6 },
+                { ArsenalCategory.Shotgun, 6 },
+                { ArsenalCategory.LightMachineGun, 5 },
+                { ArsenalCategory.Sidearm, 5 },
+                { ArsenalCategory.Melee, 7 },
+                { ArsenalCategory.Tactical, 13 }
+            };
+
+            foreach (KeyValuePair<ArsenalCategory, int> pair in expected)
+            {
+                int actual = categoryCounts.ContainsKey(pair.Key) ? categoryCounts[pair.Key] : 0;
+                if (actual != pair.Value)
+                {
+                    Debug.LogError("Arsenal category " + pair.Key + " must contain " +
+                        pair.Value + " items; found " + actual);
+                    return false;
+                }
+            }
+
             return true;
         }
 
