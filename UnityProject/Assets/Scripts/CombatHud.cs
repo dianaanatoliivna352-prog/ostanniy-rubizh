@@ -8,12 +8,14 @@ public sealed class CombatHud : MonoBehaviour
     Text ammoText;
     Text reloadText;
     Text healthText;
+    Text weaponMasteryText;
 
     void Awake()
     {
         ammoText = MakeText("Ammo", new Vector2(.80f,.035f), new Vector2(.98f,.12f), 30, TextAnchor.MiddleRight);
         reloadText = MakeText("Reload_Status", new Vector2(.72f,.13f), new Vector2(.98f,.20f), 20, TextAnchor.MiddleRight);
         healthText = MakeText("Player_Health", new Vector2(.025f,.88f), new Vector2(.25f,.97f), 28, TextAnchor.MiddleLeft);
+        weaponMasteryText = MakeText("Weapon_Mastery", new Vector2(.025f,.81f), new Vector2(.42f,.88f), 19, TextAnchor.MiddleLeft);
         GameObject crosshair = new GameObject("Crosshair", typeof(RectTransform), typeof(Text));
         crosshair.transform.SetParent(transform, false);
         RectTransform rect = crosshair.GetComponent<RectTransform>();
@@ -50,6 +52,15 @@ public sealed class CombatHud : MonoBehaviour
         {
             ammoText.text = weapon.Magazine + " / " + weapon.ReserveAmmo;
             reloadText.text = weapon.IsReloading ? "RELOADING..." : "";
+            var item = weapon.EquippedItem;
+            if (item != null)
+            {
+                string tier = OstanniyRubizh.Progression.WeaponProgression.GetTierName(weapon.EquippedEvolution);
+                int total = weapon.WeaponEliminations;
+                int remaining = weapon.EliminationsToNextTier;
+                weaponMasteryText.text = item.Name + "  •  " + tier + "  •  " + total + " усунень" +
+                    (remaining > 0 ? "  •  ще " + remaining + " до наступного рівня" : "  •  МАКСИМУМ");
+            }
         }
         if (playerHealth)
             healthText.text = "HP  " + Mathf.CeilToInt(playerHealth.Current) + " / " + Mathf.CeilToInt(playerHealth.Maximum);
