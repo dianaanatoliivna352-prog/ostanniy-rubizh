@@ -11,6 +11,7 @@ public sealed class CombatHud : MonoBehaviour
     Text healthText;
     Text weaponMasteryText;
     Text crosshairText;
+    Image healthBarFill;
 
     void Awake()
     {
@@ -18,6 +19,29 @@ public sealed class CombatHud : MonoBehaviour
         reloadText = MakeText("Reload_Status", new Vector2(.72f,.13f), new Vector2(.98f,.20f), 20, TextAnchor.MiddleRight);
         healthText = MakeText("Player_Health", new Vector2(.025f,.88f), new Vector2(.25f,.97f), 28, TextAnchor.MiddleLeft);
         weaponMasteryText = MakeText("Weapon_Mastery", new Vector2(.025f,.81f), new Vector2(.42f,.88f), 19, TextAnchor.MiddleLeft);
+
+        GameObject healthBar = new GameObject("Health_Bar_Background", typeof(RectTransform), typeof(Image));
+        healthBar.transform.SetParent(transform, false);
+        RectTransform barRect = healthBar.GetComponent<RectTransform>();
+        barRect.anchorMin = new Vector2(.025f,.855f);
+        barRect.anchorMax = new Vector2(.25f,.875f);
+        barRect.offsetMin = Vector2.zero;
+        barRect.offsetMax = Vector2.zero;
+        healthBar.GetComponent<Image>().color = new Color(.025f,.035f,.04f,.78f);
+
+        GameObject fill = new GameObject("Health_Bar_Fill", typeof(RectTransform), typeof(Image));
+        fill.transform.SetParent(healthBar.transform, false);
+        RectTransform fillRect = fill.GetComponent<RectTransform>();
+        fillRect.anchorMin = Vector2.zero;
+        fillRect.anchorMax = Vector2.one;
+        fillRect.offsetMin = new Vector2(2,2);
+        fillRect.offsetMax = new Vector2(-2,-2);
+        healthBarFill = fill.GetComponent<Image>();
+        healthBarFill.type = Image.Type.Filled;
+        healthBarFill.fillMethod = Image.FillMethod.Horizontal;
+        healthBarFill.fillOrigin = (int)Image.OriginHorizontal.Left;
+        healthBarFill.color = new Color(.18f,.82f,.38f,1f);
+
         GameObject crosshair = new GameObject("Crosshair", typeof(RectTransform), typeof(Text));
         crosshair.transform.SetParent(transform, false);
         RectTransform rect = crosshair.GetComponent<RectTransform>();
@@ -96,6 +120,15 @@ public sealed class CombatHud : MonoBehaviour
                 : healthRatio <= .5f
                     ? new Color(1f, .72f, .25f, 1f)
                     : Color.white;
+            if (healthBarFill)
+            {
+                healthBarFill.fillAmount = healthRatio;
+                healthBarFill.color = healthRatio <= .25f
+                    ? new Color(1f,.2f,.16f,1f)
+                    : healthRatio <= .5f
+                        ? new Color(1f,.65f,.18f,1f)
+                        : new Color(.18f,.82f,.38f,1f);
+            }
         }
     }
 }
