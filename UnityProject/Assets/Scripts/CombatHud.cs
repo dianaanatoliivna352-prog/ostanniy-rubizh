@@ -4,13 +4,16 @@ using UnityEngine.UI;
 public sealed class CombatHud : MonoBehaviour
 {
     [SerializeField] ThirdPersonWeapon weapon;
+    [SerializeField] CombatantHealth playerHealth;
     Text ammoText;
     Text reloadText;
+    Text healthText;
 
     void Awake()
     {
         ammoText = MakeText("Ammo", new Vector2(.80f,.035f), new Vector2(.98f,.12f), 30, TextAnchor.MiddleRight);
         reloadText = MakeText("Reload_Status", new Vector2(.72f,.13f), new Vector2(.98f,.20f), 20, TextAnchor.MiddleRight);
+        healthText = MakeText("Player_Health", new Vector2(.025f,.88f), new Vector2(.25f,.97f), 28, TextAnchor.MiddleLeft);
         GameObject crosshair = new GameObject("Crosshair", typeof(RectTransform), typeof(Text));
         crosshair.transform.SetParent(transform, false);
         RectTransform rect = crosshair.GetComponent<RectTransform>();
@@ -38,8 +41,17 @@ public sealed class CombatHud : MonoBehaviour
     void Update()
     {
         if (!weapon) weapon = FindObjectOfType<ThirdPersonWeapon>();
-        if (!weapon) return;
-        ammoText.text = weapon.Magazine + " / " + weapon.ReserveAmmo;
-        reloadText.text = weapon.IsReloading ? "RELOADING..." : "";
+        if (!playerHealth) 
+        {
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            if (player) playerHealth = player.GetComponent<CombatantHealth>();
+        }
+        if (weapon)
+        {
+            ammoText.text = weapon.Magazine + " / " + weapon.ReserveAmmo;
+            reloadText.text = weapon.IsReloading ? "RELOADING..." : "";
+        }
+        if (playerHealth)
+            healthText.text = "HP  " + Mathf.CeilToInt(playerHealth.Current) + " / " + Mathf.CeilToInt(playerHealth.Maximum);
     }
 }
