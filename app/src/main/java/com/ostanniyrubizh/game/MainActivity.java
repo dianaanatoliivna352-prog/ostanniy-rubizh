@@ -34,6 +34,7 @@ public class MainActivity extends Activity {
     private GameSurface game;
     private TextView hud, crosshairOverlay, outfitLabel, weatherLabel, fireLabel, medkitLabel, reloadLabel, lootLabel, inventoryLabel, inventoryPanel, mapLabel, mapPanel, shopLabel, shopBalance;
     private LinearLayout shopPanel, reportPanel, committeePanel, ownerPanel, trainingPanel, weeklyPanel, profilePanel, modePanel, friendsPanel;
+    private LinearLayout demoFeedbackPanel;
     private EditText nicknameInput;
     private TextView profileNameLabel;
     private TextView weeklyCountdown;
@@ -150,6 +151,21 @@ public class MainActivity extends Activity {
             shopPanel.setVisibility(View.GONE);
         });
         controls.addView(friendsButton);
+        TextView demoFeedbackButton = makeButton("ВІДГУК ПРО ДЕМО");
+        demoFeedbackButton.setOnClickListener(v -> {
+            boolean open = demoFeedbackPanel.getVisibility() != View.VISIBLE;
+            demoFeedbackPanel.setVisibility(open ? View.VISIBLE : View.GONE);
+            friendsPanel.setVisibility(View.GONE);
+            modePanel.setVisibility(View.GONE);
+            profilePanel.setVisibility(View.GONE);
+            trainingPanel.setVisibility(View.GONE);
+            weeklyPanel.setVisibility(View.GONE);
+            reportPanel.setVisibility(View.GONE);
+            committeePanel.setVisibility(View.GONE);
+            ownerPanel.setVisibility(View.GONE);
+            shopPanel.setVisibility(View.GONE);
+        });
+        controls.addView(demoFeedbackButton);
         TextView trainingButton = makeButton("НАВЧАЛЬНИЙ ДВІР");
         trainingButton.setOnClickListener(v -> {
             boolean open = trainingPanel.getVisibility() != View.VISIBLE;
@@ -569,6 +585,68 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams friendsParams = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
         friendsParams.setMargins(24, 24, 24, 24);
         root.addView(friendsPanel, friendsParams);
+
+        demoFeedbackPanel = new LinearLayout(this);
+        demoFeedbackPanel.setOrientation(LinearLayout.VERTICAL);
+        demoFeedbackPanel.setPadding(24, 22, 24, 22);
+        demoFeedbackPanel.setBackgroundColor(0xF01B2923);
+        TextView demoFeedbackTitle = new TextView(this);
+        demoFeedbackTitle.setText("ТЕСТУВАННЯ ДЕМО • ВІДГУК");
+        demoFeedbackTitle.setTextColor(0xFFFFD76A);
+        demoFeedbackTitle.setTextSize(19);
+        demoFeedbackTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        demoFeedbackPanel.addView(demoFeedbackTitle);
+        TextView demoFeedbackHint = new TextView(this);
+        demoFeedbackHint.setText("Занотовуй, що зламалося або що хочеш змінити. Відгук збережеться на цьому пристрої, щоб ти міг передати його мені після тестування.");
+        demoFeedbackHint.setTextColor(Color.WHITE);
+        demoFeedbackHint.setTextSize(13);
+        demoFeedbackHint.setPadding(0, 10, 0, 12);
+        demoFeedbackPanel.addView(demoFeedbackHint);
+        Spinner demoFeedbackType = new Spinner(this);
+        String[] demoFeedbackTypes = {"Помилка / не працює", "Керування незручне", "Графіка / персонаж", "Зброя / бій", "Ідея або побажання"};
+        ArrayAdapter<String> demoFeedbackAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, demoFeedbackTypes);
+        demoFeedbackAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        demoFeedbackType.setAdapter(demoFeedbackAdapter);
+        demoFeedbackPanel.addView(demoFeedbackType);
+        EditText demoFeedbackDetails = new EditText(this);
+        demoFeedbackDetails.setHint("Опиши, що сталося або що змінити…");
+        demoFeedbackDetails.setTextColor(Color.WHITE);
+        demoFeedbackDetails.setHintTextColor(0xFFB9C6BE);
+        demoFeedbackDetails.setBackgroundColor(0xFF35463D);
+        demoFeedbackDetails.setMinLines(3);
+        demoFeedbackDetails.setGravity(Gravity.TOP | Gravity.LEFT);
+        demoFeedbackPanel.addView(demoFeedbackDetails, new LinearLayout.LayoutParams(-1, -2));
+        TextView demoFeedbackStatus = new TextView(this);
+        demoFeedbackStatus.setTextColor(0xFFFFD76A);
+        demoFeedbackStatus.setTextSize(12);
+        demoFeedbackStatus.setPadding(0, 10, 0, 8);
+        int savedDemoFeedbackCount = gamePrefs.getInt("demo_feedback_count", 0);
+        demoFeedbackStatus.setText("Збережено відгуків на пристрої: " + savedDemoFeedbackCount);
+        demoFeedbackPanel.addView(demoFeedbackStatus);
+        TextView saveDemoFeedback = makeButton("ЗБЕРЕГТИ ВІДГУК");
+        saveDemoFeedback.setOnClickListener(v -> {
+            String details = demoFeedbackDetails.getText().toString().trim();
+            if (details.length() < 5) {
+                Toast.makeText(this, "Опиши детальніше — хоча б 5 символів.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            int count = gamePrefs.getInt("demo_feedback_count", 0) + 1;
+            String entry = "Категорія: " + demoFeedbackType.getSelectedItem().toString()
+                + "\\nОпис: " + details;
+            gamePrefs.edit().putInt("demo_feedback_count", count)
+                .putString("demo_feedback_" + count, entry).apply();
+            demoFeedbackStatus.setText("Збережено відгуків на пристрої: " + count);
+            demoFeedbackDetails.setText("");
+            Toast.makeText(this, "Відгук збережено на пристрої. Він ще не надісланий розробнику.", Toast.LENGTH_LONG).show();
+        });
+        demoFeedbackPanel.addView(saveDemoFeedback);
+        TextView closeDemoFeedback = makeButton("ЗАКРИТИ");
+        closeDemoFeedback.setOnClickListener(v -> demoFeedbackPanel.setVisibility(View.GONE));
+        demoFeedbackPanel.addView(closeDemoFeedback);
+        demoFeedbackPanel.setVisibility(View.GONE);
+        FrameLayout.LayoutParams demoFeedbackParams = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
+        demoFeedbackParams.setMargins(24, 24, 24, 24);
+        root.addView(demoFeedbackPanel, demoFeedbackParams);
 
         trainingPanel = new LinearLayout(this);
         trainingPanel.setOrientation(LinearLayout.VERTICAL);
