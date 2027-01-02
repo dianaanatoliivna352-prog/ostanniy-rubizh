@@ -691,6 +691,29 @@ public class MainActivity extends Activity {
                 .show();
         });
         demoFeedbackPanel.addView(viewDemoFeedback);
+        TextView clearDemoFeedback = makeButton("ОЧИСТИТИ ВСІ ВІДГУКИ");
+        clearDemoFeedback.setOnClickListener(v -> {
+            int count = gamePrefs.getInt("demo_feedback_count", 0);
+            if (count == 0) {
+                Toast.makeText(this, "Немає відгуків для очищення.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            new android.app.AlertDialog.Builder(this)
+                .setTitle("Очистити відгуки?")
+                .setMessage("Буде видалено всі " + count + " збережених відгуків із цього пристрою. Дію не можна скасувати.")
+                .setNegativeButton("СКАСУВАТИ", null)
+                .setPositiveButton("ВИДАЛИТИ", (dialog, which) -> {
+                    SharedPreferences.Editor editor = gamePrefs.edit().remove("demo_feedback_count");
+                    for (int index = 1; index <= count; index++) {
+                        editor.remove("demo_feedback_" + index);
+                    }
+                    editor.apply();
+                    demoFeedbackStatus.setText("Збережено відгуків на пристрої: 0");
+                    Toast.makeText(this, "Усі відгуки очищено.", Toast.LENGTH_SHORT).show();
+                })
+                .show();
+        });
+        demoFeedbackPanel.addView(clearDemoFeedback);
         TextView closeDemoFeedback = makeButton("ЗАКРИТИ");
         closeDemoFeedback.setOnClickListener(v -> demoFeedbackPanel.setVisibility(View.GONE));
         demoFeedbackPanel.addView(closeDemoFeedback);
