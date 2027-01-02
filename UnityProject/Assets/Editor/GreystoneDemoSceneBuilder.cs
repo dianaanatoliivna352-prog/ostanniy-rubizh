@@ -39,6 +39,9 @@ public static class GreystoneDemoSceneBuilder
         serializedRig.FindProperty("target").objectReferenceValue = player.transform;
         serializedRig.ApplyModifiedPropertiesWithoutUndo();
 
+        GameObject mobileHud = new GameObject("Mobile_Controls", typeof(RectTransform), typeof(Canvas), typeof(MobileControlsBootstrap));
+        mobileHud.GetComponent<Canvas>().sortingOrder = 20;
+
         GameObject sun = new GameObject("Sun");
         Light light = sun.AddComponent<Light>();
         light.type = LightType.Directional;
