@@ -113,7 +113,7 @@ public sealed class CombatHud : MonoBehaviour
         if (playerHealth)
         {
             float healthRatio = playerHealth.Maximum > 0f
-                ? playerHealth.Current / playerHealth.Maximum : 0f;
+                ? Mathf.Clamp01(playerHealth.Current / playerHealth.Maximum) : 0f;
             healthText.text = "HP  " + Mathf.CeilToInt(playerHealth.Current) + " / " + Mathf.CeilToInt(playerHealth.Maximum);
             healthText.color = healthRatio <= .25f
                 ? new Color(1f, .28f, .22f, 1f)
@@ -129,6 +129,11 @@ public sealed class CombatHud : MonoBehaviour
                         ? new Color(1f,.65f,.18f,1f)
                         : new Color(.18f,.82f,.38f,1f);
             }
+        }
+        else
+        {
+            healthText.text = "HP  --";
+            if (healthBarFill) healthBarFill.fillAmount = 0f;
         }
     }
 }
