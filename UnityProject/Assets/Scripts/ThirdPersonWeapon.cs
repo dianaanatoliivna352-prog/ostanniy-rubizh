@@ -18,6 +18,7 @@ public sealed class ThirdPersonWeapon : MonoBehaviour
 
     public int Magazine => magazine;
     public int ReserveAmmo => reserveAmmo;
+    public int MagazineCapacity => magazineSize;
     public bool IsReloading => reloading;
     public ArsenalItem EquippedItem => ArsenalCatalog.FindById(equippedItemId);
     public WeaponEvolution EquippedEvolution => WeaponProgression.GetEvolution(equippedItemId);
@@ -26,8 +27,55 @@ public sealed class ThirdPersonWeapon : MonoBehaviour
 
     public void EquipWeapon(int itemId)
     {
-        if (ArsenalCatalog.FindById(itemId) == null) return;
+        ArsenalItem item = ArsenalCatalog.FindById(itemId);
+        if (item == null || !IsFirearm(item.Category)) return;
+
         equippedItemId = itemId;
+        ApplyWeaponProfile(item.Category);
+        magazine = magazineSize;
+        reserveAmmo = magazineSize * 4;
+        reloading = false;
+        StopAllCoroutines();
+    }
+
+    static bool IsFirearm(ArsenalCategory category)
+    {
+        return category == ArsenalCategory.AssaultRifle ||
+            category == ArsenalCategory.SubmachineGun ||
+            category == ArsenalCategory.SniperRifle ||
+            category == ArsenalCategory.MarksmanRifle ||
+            category == ArsenalCategory.Shotgun ||
+            category == ArsenalCategory.LightMachineGun ||
+            category == ArsenalCategory.Sidearm;
+    }
+
+    // Prototype balance profiles. Final values need playtesting and balancing.
+    void ApplyWeaponProfile(ArsenalCategory category)
+    {
+        switch (category)
+        {
+            case ArsenalCategory.AssaultRifle:
+                damage = 25f; range = 180f; shotsPerSecond = 8f;
+                magazineSize = 30; reloadSeconds = 2.1f; break;
+            case ArsenalCategory.SubmachineGun:
+                damage = 18f; range = 95f; shotsPerSecond = 12f;
+                magazineSize = 35; reloadSeconds = 1.8f; break;
+            case ArsenalCategory.SniperRifle:
+                damage = 85f; range = 420f; shotsPerSecond = 1f;
+                magazineSize = 5; reloadSeconds = 2.8f; break;
+            case ArsenalCategory.MarksmanRifle:
+                damage = 42f; range = 260f; shotsPerSecond = 3f;
+                magazineSize = 10; reloadSeconds = 2.3f; break;
+            case ArsenalCategory.Shotgun:
+                damage = 12f; range = 32f; shotsPerSecond = 1.2f;
+                magazineSize = 6; reloadSeconds = 2.6f; break;
+            case ArsenalCategory.LightMachineGun:
+                damage = 23f; range = 190f; shotsPerSecond = 9f;
+                magazineSize = 60; reloadSeconds = 3.4f; break;
+            case ArsenalCategory.Sidearm:
+                damage = 24f; range = 75f; shotsPerSecond = 4f;
+                magazineSize = 15; reloadSeconds = 1.5f; break;
+        }
     }
 
     // Compatibility entry point: progression, not a caller-provided value,
@@ -44,6 +92,9 @@ public sealed class ThirdPersonWeapon : MonoBehaviour
 
     void Awake()
     {
+        ArsenalItem initial = ArsenalCatalog.FindById(equippedItemId);
+        if (initial != null && IsFirearm(initial.Category))
+            ApplyWeaponProfile(initial.Category);
         magazine = magazineSize;
         if (!viewCamera) viewCamera = Camera.main;
     }
