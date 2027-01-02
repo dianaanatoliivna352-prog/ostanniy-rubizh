@@ -18,6 +18,12 @@ public sealed class MobileMoveStick : MonoBehaviour, IPointerDownHandler, IDragH
         if (!baseArea) baseArea = transform as RectTransform;
     }
     public void OnPointerDown(PointerEventData eventData) => OnDrag(eventData);
+
+    void OnDisable()
+    {
+        MobileInputState.Move = Vector2.zero;
+        if (knob) knob.anchoredPosition = Vector2.zero;
+    }
     public void OnDrag(PointerEventData eventData)
     {
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(baseArea, eventData.position, eventData.pressEventCamera, out Vector2 local)) return;
