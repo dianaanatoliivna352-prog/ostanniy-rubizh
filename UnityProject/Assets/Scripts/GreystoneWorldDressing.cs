@@ -46,16 +46,27 @@ public sealed class GreystoneWorldDressing : MonoBehaviour
         building.transform.SetParent(parent, false);
         building.transform.position = position;
         Color wall = new Color(.43f, .42f, .37f);
-        CreatePart(building.transform, "Walls", new Vector3(0f, 2f, 0f),
-            new Vector3(width, 4f, depth), wall, true);
+        const float thickness = .35f;
+        const float doorWidth = 1.5f;
+        float segment = (width - doorWidth) * .5f;
+        CreatePart(building.transform, "Back wall", new Vector3(0f, 2f, depth * .5f),
+            new Vector3(width, 4f, thickness), wall, true);
+        CreatePart(building.transform, "Left wall", new Vector3(-width * .5f, 2f, 0f),
+            new Vector3(thickness, 4f, depth), wall, true);
+        CreatePart(building.transform, "Right wall", new Vector3(width * .5f, 2f, 0f),
+            new Vector3(thickness, 4f, depth), wall, true);
+        CreatePart(building.transform, "Front left wall", new Vector3(-(doorWidth + segment) * .5f, 2f, -depth * .5f),
+            new Vector3(segment, 4f, thickness), wall, true);
+        CreatePart(building.transform, "Front right wall", new Vector3((doorWidth + segment) * .5f, 2f, -depth * .5f),
+            new Vector3(segment, 4f, thickness), wall, true);
         CreatePart(building.transform, "Flat roof", new Vector3(0f, 4.12f, 0f),
             new Vector3(width + .5f, .25f, depth + .5f), new Color(.19f, .2f, .19f), true);
-        CreatePart(building.transform, "Front door", new Vector3(0f, .95f, -depth * .501f),
+        CreatePart(building.transform, "Front door", new Vector3(0f, .95f, -depth * .5f),
             new Vector3(1.25f, 1.9f, .12f), new Color(.17f, .12f, .08f), false);
         for (int side = -1; side <= 1; side += 2)
         {
-            CreatePart(building.transform, "Window", new Vector3(side * width * .28f, 2.35f, -depth * .505f),
-                new Vector3(1.35f, 1f, .1f), new Color(.12f, .2f, .22f), false);
+            CreatePart(building.transform, "Window", new Vector3(side * width * .3f, 2.35f, -depth * .505f),
+                new Vector3(1.1f, 1f, .1f), new Color(.12f, .2f, .22f), false);
         }
     }
 
