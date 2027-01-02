@@ -41,7 +41,9 @@ public sealed class ThirdPersonCameraRig : MonoBehaviour
         recoilPitch = Mathf.Lerp(recoilPitch, 0f, 1f - Mathf.Exp(-8f * Time.deltaTime));
         recoilYaw = Mathf.Lerp(recoilYaw, 0f, 1f - Mathf.Exp(-10f * Time.deltaTime));
         Quaternion rotation = Quaternion.Euler(pitch - recoilPitch, yaw + recoilYaw, 0);
-        Vector3 pivot = target.position + Vector3.up * 1.5f + target.right * (aiming ? .30f : .5f);
+        ThirdPersonPlayerController controller = target.GetComponent<ThirdPersonPlayerController>();
+        float pivotHeight = controller ? controller.CameraPivotHeight : 1.5f;
+        Vector3 pivot = target.position + Vector3.up * pivotHeight + target.right * (aiming ? .30f : .5f);
         float wantedDistance = aiming ? aimDistance : distance;
         Vector3 offset = -rotation * Vector3.forward * wantedDistance;
         Vector3 desired = pivot + offset;
