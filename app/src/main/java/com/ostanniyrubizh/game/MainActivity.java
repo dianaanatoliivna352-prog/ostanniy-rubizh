@@ -663,6 +663,34 @@ public class MainActivity extends Activity {
             }
         });
         demoFeedbackPanel.addView(copyDemoFeedback);
+        TextView viewDemoFeedback = makeButton("ПЕРЕГЛЯНУТИ ЗБЕРЕЖЕНІ ВІДГУКИ");
+        viewDemoFeedback.setOnClickListener(v -> {
+            int count = gamePrefs.getInt("demo_feedback_count", 0);
+            if (count == 0) {
+                Toast.makeText(this, "Поки що відгуків немає.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            StringBuilder allFeedback = new StringBuilder();
+            for (int index = 1; index <= count; index++) {
+                String saved = gamePrefs.getString("demo_feedback_" + index, "");
+                if (saved != null && !saved.isEmpty()) {
+                    allFeedback.append(index).append(". ").append(saved).append("\\n\\n");
+                }
+            }
+            TextView feedbackText = new TextView(this);
+            feedbackText.setText(allFeedback.toString());
+            feedbackText.setTextColor(Color.WHITE);
+            feedbackText.setTextSize(15);
+            feedbackText.setPadding(28, 20, 28, 20);
+            android.widget.ScrollView feedbackScroll = new android.widget.ScrollView(this);
+            feedbackScroll.addView(feedbackText);
+            new android.app.AlertDialog.Builder(this)
+                .setTitle("ЗБЕРЕЖЕНІ ВІДГУКИ (" + count + ")")
+                .setView(feedbackScroll)
+                .setPositiveButton("ЗАКРИТИ", null)
+                .show();
+        });
+        demoFeedbackPanel.addView(viewDemoFeedback);
         TextView closeDemoFeedback = makeButton("ЗАКРИТИ");
         closeDemoFeedback.setOnClickListener(v -> demoFeedbackPanel.setVisibility(View.GONE));
         demoFeedbackPanel.addView(closeDemoFeedback);
