@@ -7,6 +7,7 @@ import android.view.MotionEvent;
 import android.opengl.GLSurfaceView;
 import android.widget.FrameLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 import android.widget.LinearLayout;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -18,7 +19,8 @@ import android.os.Looper;
 
 public class MainActivity extends Activity {
     private GameSurface game;
-    private TextView hud, outfitLabel, weatherLabel, fireLabel, medkitLabel, reloadLabel, lootLabel, inventoryLabel, inventoryPanel, mapLabel, mapPanel;
+    private TextView hud, outfitLabel, weatherLabel, fireLabel, medkitLabel, reloadLabel, lootLabel, inventoryLabel, inventoryPanel, mapLabel, mapPanel, shopLabel, shopBalance;
+    private LinearLayout shopPanel;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable refresh = new Runnable() {
         @Override public void run() {
@@ -58,6 +60,13 @@ public class MainActivity extends Activity {
         weatherLabel.setOnClickListener(v -> { game.renderer.nextWeather(); updateLabels(); });
         controls.addView(outfitLabel);
         controls.addView(weatherLabel);
+        shopLabel = makeButton("МАГАЗИН РУБІНІВ");
+        shopLabel.setOnClickListener(v -> {
+            boolean open = shopPanel.getVisibility() != View.VISIBLE;
+            shopPanel.setVisibility(open ? View.VISIBLE : View.GONE);
+            shopLabel.setText(open ? "ЗАКРИТИ МАГАЗИН" : "МАГАЗИН РУБІНІВ");
+        });
+        controls.addView(shopLabel);
         TextView weaponLabel = makeButton("ЗМІНИТИ ЗБРОЮ");
         weaponLabel.setOnClickListener(v -> { game.renderer.switchWeapon(); weaponLabel.setText("ЗБРОЯ: " + game.renderer.getWeaponName()); });
         controls.addView(weaponLabel);
@@ -120,9 +129,65 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams mapParams = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
         mapParams.setMargins(18, 18, 18, 18);
         root.addView(mapPanel, mapParams);
+        shopPanel = new LinearLayout(this);
+        shopPanel.setOrientation(LinearLayout.VERTICAL);
+        shopPanel.setPadding(28, 24, 28, 24);
+        shopPanel.setBackgroundColor(0xF01B2923);
+        shopPanel.setGravity(Gravity.CENTER_HORIZONTAL);
+        TextView shopTitle = new TextView(this);
+        shopTitle.setText("МАГАЗИН РУБІНІВ");
+        shopTitle.setTextColor(0xFFFFD76A);
+        shopTitle.setTextSize(22);
+        shopTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        shopPanel.addView(shopTitle);
+        shopBalance = new TextView(this);
+        shopBalance.setText("ВАШ БАЛАНС: 0 ♦");
+        shopBalance.setTextColor(Color.WHITE);
+        shopBalance.setTextSize(17);
+        shopBalance.setPadding(0, 14, 0, 18);
+        shopPanel.addView(shopBalance);
+        addRubyOffer(shopPanel, "СТАРТОВИЙ НАБІР", "100 ♦", "Ціна з’явиться в Google Play");
+        addRubyOffer(shopPanel, "ПОПУЛЯРНИЙ НАБІР", "550 ♦", "Ціна з’явиться в Google Play");
+        addRubyOffer(shopPanel, "ВЕЛИКИЙ НАБІР", "1 200 ♦", "Ціна з’явиться в Google Play");
+        TextView shopNote = new TextView(this);
+        shopNote.setText("Рубіни — преміальна валюта гри. Реальні платежі підключимо через Google Play перед публікацією.");
+        shopNote.setTextColor(0xFFD6DED8);
+        shopNote.setTextSize(12);
+        shopNote.setPadding(0, 14, 0, 0);
+        shopPanel.addView(shopNote);
+        shopPanel.setVisibility(View.GONE);
+        FrameLayout.LayoutParams shopParams = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
+        shopParams.setMargins(28, 24, 28, 24);
+        root.addView(shopPanel, shopParams);
         root.addView(controls, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT));
         setContentView(root);
         handler.post(refresh);
+    }
+    private void addRubyOffer(LinearLayout panel, String name, String amount, String priceInfo) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setPadding(14, 12, 14, 12);
+        row.setBackgroundColor(0xCC304238);
+        LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(-1, -2);
+        rowParams.bottomMargin = 10;
+        row.setLayoutParams(rowParams);
+        TextView title = new TextView(this);
+        title.setText(name + "  •  " + amount);
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(16);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        row.addView(title);
+        TextView price = new TextView(this);
+        price.setText(priceInfo);
+        price.setTextColor(0xFFD6DED8);
+        price.setTextSize(12);
+        row.addView(price);
+        TextView buy = makeButton("КУПИТИ");
+        buy.setOnClickListener(v -> Toast.makeText(this,
+            "Покупки за реальні гроші ще не підключені. Це буде через Google Play.",
+            Toast.LENGTH_LONG).show());
+        row.addView(buy);
+        panel.addView(row);
     }
     private TextView makeButton(String label) {
         TextView t = new TextView(this);
