@@ -40,6 +40,9 @@ public sealed class MobileControlsBootstrap : MonoBehaviour
         Action("SPRINT", MobileActionButton.Action.Sprint, new Vector2(.79f,.16f), new Vector2(.91f,.29f));
         Action("JUMP", MobileActionButton.Action.Jump, new Vector2(.88f,.34f), new Vector2(.98f,.48f));
         Action("CROUCH", MobileActionButton.Action.Crouch, new Vector2(.76f,.34f), new Vector2(.87f,.48f));
+        Action("FIRE", MobileActionButton.Action.Fire, new Vector2(.87f,.55f), new Vector2(.99f,.76f));
+        Action("AIM", MobileActionButton.Action.Aim, new Vector2(.75f,.53f), new Vector2(.85f,.66f));
+        Action("RELOAD", MobileActionButton.Action.Reload, new Vector2(.86f,.39f), new Vector2(.98f,.49f));
     }
 
     GameObject Panel(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Color color)
