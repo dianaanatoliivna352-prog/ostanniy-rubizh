@@ -57,6 +57,7 @@ public static class GreystoneDemoSceneBuilder
         combatHud.AddComponent<GraphicRaycaster>();
         combatHud.AddComponent<ArsenalMenuBootstrap>();
         combatHud.AddComponent<TacticalHudMap>();
+        combatHud.AddComponent<LanguageCycleButton>();
 
         GameObject botSpawner = new GameObject("Bot_Wave_Spawner");
         botSpawner.AddComponent<BotWaveSpawner>();
