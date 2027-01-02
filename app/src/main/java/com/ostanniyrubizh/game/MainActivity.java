@@ -610,6 +610,12 @@ public class MainActivity extends Activity {
         demoFeedbackAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         demoFeedbackType.setAdapter(demoFeedbackAdapter);
         demoFeedbackPanel.addView(demoFeedbackType);
+        Spinner demoFeedbackPriority = new Spinner(this);
+        String[] demoFeedbackPriorities = {"Звичайна важливість", "Важливо — заважає грати", "Критично — гра вилітає / не запускається"};
+        ArrayAdapter<String> demoFeedbackPriorityAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, demoFeedbackPriorities);
+        demoFeedbackPriorityAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        demoFeedbackPriority.setAdapter(demoFeedbackPriorityAdapter);
+        demoFeedbackPanel.addView(demoFeedbackPriority);
         EditText demoFeedbackDetails = new EditText(this);
         demoFeedbackDetails.setHint("Опиши, що сталося або що змінити…");
         demoFeedbackDetails.setTextColor(Color.WHITE);
@@ -636,6 +642,7 @@ public class MainActivity extends Activity {
             String savedAt = new java.text.SimpleDateFormat("dd.MM.yyyy HH:mm", java.util.Locale.getDefault()).format(new java.util.Date());
             String entry = "Дата: " + savedAt
                 + "\\nКатегорія: " + demoFeedbackType.getSelectedItem().toString()
+                + "\\nВажливість: " + demoFeedbackPriority.getSelectedItem().toString()
                 + "\\nОпис: " + details;
             gamePrefs.edit().putInt("demo_feedback_count", count)
                 .putString("demo_feedback_" + count, entry).apply();
