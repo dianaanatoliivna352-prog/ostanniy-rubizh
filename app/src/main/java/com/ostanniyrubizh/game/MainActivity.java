@@ -32,7 +32,7 @@ import java.util.Map;
 
 public class MainActivity extends Activity {
     private GameSurface game;
-    private TextView hud, outfitLabel, weatherLabel, fireLabel, medkitLabel, reloadLabel, lootLabel, inventoryLabel, inventoryPanel, mapLabel, mapPanel, shopLabel, shopBalance;
+    private TextView hud, crosshairOverlay, outfitLabel, weatherLabel, fireLabel, medkitLabel, reloadLabel, lootLabel, inventoryLabel, inventoryPanel, mapLabel, mapPanel, shopLabel, shopBalance;
     private LinearLayout shopPanel, reportPanel, committeePanel, ownerPanel, trainingPanel, weeklyPanel;
     private TextView weeklyCountdown;
     private EditText reportPlayerInput, reportDetailsInput;
@@ -78,6 +78,18 @@ public class MainActivity extends Activity {
         FrameLayout root = new FrameLayout(this);
         game = new GameSurface();
         root.addView(game, new FrameLayout.LayoutParams(-1, -1));
+
+        crosshairOverlay = new TextView(this);
+        crosshairOverlay.setTextColor(Color.WHITE);
+        crosshairOverlay.setTextSize(25);
+        crosshairOverlay.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        crosshairOverlay.setGravity(Gravity.CENTER);
+        crosshairOverlay.setShadowLayer(3, 1, 1, Color.BLACK);
+        crosshairOverlay.setClickable(false);
+        crosshairOverlay.setFocusable(false);
+        updateCrosshair();
+        FrameLayout.LayoutParams crosshairParams = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER);
+        root.addView(crosshairOverlay, crosshairParams);
 
         hud = new TextView(this);
         hud.setTextColor(Color.WHITE);
@@ -394,6 +406,7 @@ public class MainActivity extends Activity {
         crosshair.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
             @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
                 gamePrefs.edit().putInt("crosshair_style", position).apply();
+                updateCrosshair();
             }
             @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
         });
@@ -472,6 +485,20 @@ public class MainActivity extends Activity {
         setContentView(root);
         initBilling();
         handler.post(refresh);
+    }
+    private void updateCrosshair() {
+        if (crosshairOverlay == null) return;
+        int style = gamePrefs.getInt("crosshair_style", 0);
+        if (style == 1) {
+            crosshairOverlay.setText("•");
+            crosshairOverlay.setTextSize(22);
+        } else if (style == 2) {
+            crosshairOverlay.setText("┼");
+            crosshairOverlay.setTextSize(19);
+        } else {
+            crosshairOverlay.setText("+");
+            crosshairOverlay.setTextSize(25);
+        }
     }
     private String getWeeklyDuelCountdown() {
         java.util.Calendar next = java.util.Calendar.getInstance();
