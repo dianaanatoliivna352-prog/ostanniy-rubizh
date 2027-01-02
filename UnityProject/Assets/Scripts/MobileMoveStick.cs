@@ -7,6 +7,12 @@ public sealed class MobileMoveStick : MonoBehaviour, IPointerDownHandler, IDragH
     [SerializeField] RectTransform knob;
     [SerializeField] float radius = 72f;
 
+    public void Configure(RectTransform baseRect, RectTransform knobRect)
+    {
+        baseArea = baseRect;
+        knob = knobRect;
+    }
+
     void Awake()
     {
         if (!baseArea) baseArea = transform as RectTransform;
