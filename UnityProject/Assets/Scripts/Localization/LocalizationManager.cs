@@ -56,6 +56,7 @@ namespace OstanniyRubizh.Localization
             Instance = this;
             DontDestroyOnLoad(gameObject);
             BuildDictionary();
+            ValidateTranslations();
             int saved = PlayerPrefs.GetInt(PreferenceKey, 0);
             selectedLanguage = Enum.IsDefined(typeof(GameLanguage), saved)
                 ? (GameLanguage)saved : GameLanguage.Auto;
@@ -140,6 +141,27 @@ namespace OstanniyRubizh.Localization
             Add("arsenal.title", "АРСЕНАЛ — 70 ПРЕДМЕТІВ", "ARSENAL — 70 ITEMS", "ARSENAŁ — 70 PRZEDMIOTÓW", "ARSENÁL — 70 PŘEDMĚTŮ", "ARSENAL — 70 OBJEKTE", "ARSENAL — 70 OBJETS", "ARSENAL — 70 OBJETOS", "ARSENAL — 70 ITENS", "ARSENAL — 70 ITENS", "CEPHANELİK — 70 EŞYA", "АРСЕНАЛ — 70 ПРЕДМЕТОВ", "ترسانة — 70 عنصرًا", "武器庫 — 70 アイテム", "무기고 — 아이템 70개", "军械库 — 70 件物品", "शस्त्रागार — 70 वस्तुएँ", "ARSENALE — 70 OGGETTI");
             Add("arsenal.open", "АРСЕНАЛ", "ARSENAL", "ARSENAŁ", "ARSENÁL", "ARSENAL", "ARSENAL", "ARSENAL", "ARSENAL", "ARSENAL", "CEPHANELİK", "АРСЕНАЛ", "ترسانة", "武器庫", "무기고", "军械库", "शस्त्रागार", "ARSENALE");
             Add("arsenal.description", "Опис предмета та його призначення.", "Item description and intended use.", "Opis przedmiotu i jego przeznaczenie.", "Popis předmětu a jeho určení.", "Beschreibung des Gegenstands und seiner Verwendung.", "Description de l’objet et de son usage.", "Descripción del objeto y su uso.", "Descrição do item e sua finalidade.", "Descrição do item e sua finalidade.", "Eşyanın açıklaması ve kullanım amacı.", "Описание предмета и его назначение.", "وصف العنصر والغرض منه.", "アイテムの説明と用途。", "아이템 설명 및 용도.", "物品说明及其用途。", "वस्तु का विवरण और उसका उद्देश्य।", "Descrizione dell’oggetto e del suo utilizzo.");
+        }
+
+        void ValidateTranslations()
+        {
+            foreach (KeyValuePair<string, string[]> entry in translations)
+            {
+                if (entry.Value == null || entry.Value.Length != Supported.Length)
+                {
+                    Debug.LogError("Localization entry '" + entry.Key +
+                        "' has " + (entry.Value == null ? 0 : entry.Value.Length) +
+                        " translations; expected " + Supported.Length + ".");
+                    continue;
+                }
+
+                for (int i = 0; i < entry.Value.Length; i++)
+                {
+                    if (string.IsNullOrWhiteSpace(entry.Value[i]))
+                        Debug.LogWarning("Missing " + Supported[i] +
+                            " translation for localization key '" + entry.Key + "'.");
+                }
+            }
         }
 
         void Add(string key, params string[] values) { translations[key] = values; }
