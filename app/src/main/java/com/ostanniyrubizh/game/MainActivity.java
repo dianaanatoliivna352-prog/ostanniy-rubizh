@@ -16,11 +16,23 @@ import android.view.Gravity;
 import android.view.View;
 import android.os.Handler;
 import android.os.Looper;
+import com.android.billingclient.api.BillingClient;
+import com.android.billingclient.api.BillingResult;
+import com.android.billingclient.api.PendingPurchasesParams;
+import com.android.billingclient.api.ProductDetails;
+import com.android.billingclient.api.QueryProductDetailsParams;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class MainActivity extends Activity {
     private GameSurface game;
     private TextView hud, outfitLabel, weatherLabel, fireLabel, medkitLabel, reloadLabel, lootLabel, inventoryLabel, inventoryPanel, mapLabel, mapPanel, shopLabel, shopBalance;
     private LinearLayout shopPanel;
+    private BillingClient billingClient;
+    private final Map<String, TextView> rubyPriceViews = new HashMap<>();
+    private final Map<String, ProductDetails> rubyProducts = new HashMap<>();
+    private static final String[] RUBY_PRODUCT_IDS = {"rubies_100", "rubies_550", "rubies_1200"};
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable refresh = new Runnable() {
         @Override public void run() {
@@ -146,11 +158,11 @@ public class MainActivity extends Activity {
         shopBalance.setTextSize(17);
         shopBalance.setPadding(0, 14, 0, 18);
         shopPanel.addView(shopBalance);
-        addRubyOffer(shopPanel, "СТАРТОВИЙ НАБІР", "100 ♦", "Ціна з’явиться в Google Play");
-        addRubyOffer(shopPanel, "ПОПУЛЯРНИЙ НАБІР", "550 ♦", "Ціна з’явиться в Google Play");
-        addRubyOffer(shopPanel, "ВЕЛИКИЙ НАБІР", "1 200 ♦", "Ціна з’явиться в Google Play");
+        addRubyOffer(shopPanel, "СТАРТОВИЙ НАБІР", "100 ♦", "rubies_100");
+        addRubyOffer(shopPanel, "ПОПУЛЯРНИЙ НАБІР", "550 ♦", "rubies_550");
+        addRubyOffer(shopPanel, "ВЕЛИКИЙ НАБІР", "1 200 ♦", "rubies_1200");
         TextView shopNote = new TextView(this);
-        shopNote.setText("Рубіни — преміальна валюта гри. Реальні платежі підключимо через Google Play перед публікацією.");
+        shopNote.setText("Ціни завантажуються з Google Play. Купівля стане доступною після налаштування товарів у Play Console та захищеної серверної перевірки платежів.");
         shopNote.setTextColor(0xFFD6DED8);
         shopNote.setTextSize(12);
         shopNote.setPadding(0, 14, 0, 0);
@@ -161,9 +173,10 @@ public class MainActivity extends Activity {
         root.addView(shopPanel, shopParams);
         root.addView(controls, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT));
         setContentView(root);
+        initBilling();
         handler.post(refresh);
     }
-    private void addRubyOffer(LinearLayout panel, String name, String amount, String priceInfo) {
+    private void addRubyOffer(LinearLayout panel, String name, String amount, String productId) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.VERTICAL);
         row.setPadding(14, 12, 14, 12);
@@ -178,16 +191,73 @@ public class MainActivity extends Activity {
         title.setTypeface(Typeface.DEFAULT_BOLD);
         row.addView(title);
         TextView price = new TextView(this);
-        price.setText(priceInfo);
+        price.setText("Завантаження ціни з Google Play…");
         price.setTextColor(0xFFD6DED8);
         price.setTextSize(12);
         row.addView(price);
-        TextView buy = makeButton("КУПИТИ");
-        buy.setOnClickListener(v -> Toast.makeText(this,
-            "Покупки за реальні гроші ще не підключені. Це буде через Google Play.",
-            Toast.LENGTH_LONG).show());
+        rubyPriceViews.put(productId, price);
+        TextView buy = makeButton("ОЧІКУЄ НАЛАШТУВАННЯ");
+        buy.setEnabled(false);
+        buy.setAlpha(0.65f);
+        buy.setOnClickListener(v -> Toast.makeText(this, "Продаж ще не відкрито: спочатку потрібно налаштувати товари та серверну перевірку платежів.", Toast.LENGTH_LONG).show());
         row.addView(buy);
         panel.addView(row);
+    }
+    private void initBilling() {
+        billingClient = BillingClient.newBuilder(this)
+            .setListener((billingResult, purchases) -> {
+                if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.USER_CANCELED) {
+                    Toast.makeText(this, "Покупку скасовано.", Toast.LENGTH_SHORT).show();
+                } else if (billingResult.getResponseCode() != BillingClient.BillingResponseCode.OK) {
+                    Toast.makeText(this, "Google Play: " + billingResult.getDebugMessage(), Toast.LENGTH_LONG).show();
+                }
+            })
+            .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+            .enableAutoServiceReconnection()
+            .build();
+        billingClient.startConnection(new com.android.billingclient.api.BillingClientStateListener() {
+            @Override public void onBillingSetupFinished(BillingResult result) {
+                if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                    loadRubyProducts();
+                } else {
+                    runOnUiThread(() -> setRubyPrices("Google Play недоступний"));
+                }
+            }
+            @Override public void onBillingServiceDisconnected() {
+                runOnUiThread(() -> setRubyPrices("Немає з’єднання з Google Play"));
+            }
+        });
+    }
+    private void setRubyPrices(String message) {
+        for (String id : RUBY_PRODUCT_IDS) {
+            TextView price = rubyPriceViews.get(id);
+            if (price != null) price.setText(message);
+        }
+    }
+    private void loadRubyProducts() {
+        java.util.ArrayList<QueryProductDetailsParams.Product> products = new java.util.ArrayList<>();
+        for (String id : RUBY_PRODUCT_IDS) {
+            products.add(QueryProductDetailsParams.Product.newBuilder().setProductId(id).setProductType(BillingClient.ProductType.INAPP).build());
+        }
+        QueryProductDetailsParams params = QueryProductDetailsParams.newBuilder().setProductList(products).build();
+        billingClient.queryProductDetailsAsync(params, (result, queryResult) -> runOnUiThread(() -> {
+            if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) {
+                setRubyPrices("Ціна поки недоступна");
+                return;
+            }
+            for (ProductDetails details : queryResult.getProductDetailsList()) {
+                rubyProducts.put(details.getProductId(), details);
+                List<ProductDetails.OneTimePurchaseOfferDetails> offers = details.getOneTimePurchaseOfferDetailsList();
+                TextView price = rubyPriceViews.get(details.getProductId());
+                if (price != null && offers != null && !offers.isEmpty()) price.setText("Ціна: " + offers.get(0).getFormattedPrice());
+            }
+            for (String id : RUBY_PRODUCT_IDS) {
+                if (!rubyProducts.containsKey(id)) {
+                    TextView price = rubyPriceViews.get(id);
+                    if (price != null) price.setText("Додайте товар " + id + " у Play Console");
+                }
+            }
+        }));
     }
     private TextView makeButton(String label) {
         TextView t = new TextView(this);
@@ -204,6 +274,7 @@ public class MainActivity extends Activity {
     }
     @Override protected void onPause() { super.onPause(); if (game != null) game.onPause(); handler.removeCallbacks(refresh); }
     @Override protected void onResume() { super.onResume(); if (game != null) game.onResume(); handler.post(refresh); }
+    @Override protected void onDestroy() { if (billingClient != null) billingClient.endConnection(); super.onDestroy(); }
 
     class GameSurface extends GLSurfaceView {
         final IslandRenderer renderer;
