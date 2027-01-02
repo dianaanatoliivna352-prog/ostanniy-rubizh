@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using OstanniyRubizh.Arsenal;
+using OstanniyRubizh.Progression;
 
 public sealed class ThirdPersonWeapon : MonoBehaviour
 {
@@ -11,7 +12,6 @@ public sealed class ThirdPersonWeapon : MonoBehaviour
     [SerializeField] float reloadSeconds = 2.1f;
     [SerializeField] LayerMask hitMask = ~0;
     [SerializeField] int equippedItemId = 1;
-    [SerializeField] WeaponEvolution equippedEvolution = WeaponEvolution.Standard;
     int magazine;
     float nextShot;
     bool reloading;
@@ -20,13 +20,26 @@ public sealed class ThirdPersonWeapon : MonoBehaviour
     public int ReserveAmmo => reserveAmmo;
     public bool IsReloading => reloading;
     public ArsenalItem EquippedItem => ArsenalCatalog.FindById(equippedItemId);
-    public WeaponEvolution EquippedEvolution => equippedEvolution;
+    public WeaponEvolution EquippedEvolution => WeaponProgression.GetEvolution(equippedItemId);
+    public int WeaponEliminations => WeaponProgression.GetEliminations(equippedItemId);
+    public int EliminationsToNextTier => WeaponProgression.GetEliminationsToNextTier(equippedItemId);
 
-    public void SetWeaponAppearance(int itemId, WeaponEvolution evolution)
+    public void EquipWeapon(int itemId)
     {
         if (ArsenalCatalog.FindById(itemId) == null) return;
         equippedItemId = itemId;
-        equippedEvolution = evolution;
+    }
+
+    // Compatibility entry point: progression, not a caller-provided value,
+    // determines the actual tier and therefore the Kill Box appearance.
+    public void SetWeaponAppearance(int itemId, WeaponEvolution ignoredRequestedTier)
+    {
+        EquipWeapon(itemId);
+    }
+
+    public bool RecordElimination()
+    {
+        return WeaponProgression.RecordElimination(equippedItemId);
     }
 
     void Awake()
