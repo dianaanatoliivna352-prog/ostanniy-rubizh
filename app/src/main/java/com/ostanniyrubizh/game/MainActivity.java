@@ -33,6 +33,7 @@ public class MainActivity extends Activity {
     private BillingClient billingClient;
     private SharedPreferences gamePrefs;
     private int lastRewardedKills = 0;
+    private int coinBalance = 0;
     private int rubyBalance = 0;
     private final Map<String, TextView> rubyPriceViews = new HashMap<>();
     private final Map<String, ProductDetails> rubyProducts = new HashMap<>();
@@ -44,11 +45,11 @@ public class MainActivity extends Activity {
                 int currentKills = game.renderer.getKills();
                 if (currentKills < lastRewardedKills) lastRewardedKills = 0;
                 if (currentKills > lastRewardedKills) {
-                    rubyBalance += (currentKills - lastRewardedKills) * 5;
-                    gamePrefs.edit().putInt("ruby_balance", rubyBalance).apply();
+                    coinBalance += (currentKills - lastRewardedKills) * 10;
+                    gamePrefs.edit().putInt("coin_balance", coinBalance).apply();
                     lastRewardedKills = currentKills;
                 }
-                hud.setText("ОСТАННІЙ РУБІЖ  •  GREYSTONE\\n" + game.renderer.getHudStats());
+                hud.setText("ОСТАННІЙ РУБІЖ  •  GREYSTONE\\nМОНЕТИ: " + coinBalance + "   РУБІНИ: " + rubyBalance + " ♦\\n" + game.renderer.getHudStats());
                 if (inventoryPanel != null && inventoryPanel.getVisibility() == View.VISIBLE) inventoryPanel.setText(game.renderer.getInventoryText());
                 if (mapPanel != null && mapPanel.getVisibility() == View.VISIBLE) mapPanel.setText(game.renderer.getMapText());
                 if (fireLabel != null) fireLabel.setText("ВОГОНЬ  •  " + game.renderer.getCurrentAmmo() + " / " + game.renderer.getCurrentReserve());
@@ -63,6 +64,7 @@ public class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(5894 | 1024 | 512);
         gamePrefs = getSharedPreferences("last_frontier_data", MODE_PRIVATE);
         rubyBalance = gamePrefs.getInt("ruby_balance", 0);
+        coinBalance = gamePrefs.getInt("coin_balance", 0);
         FrameLayout root = new FrameLayout(this);
         game = new GameSurface();
         root.addView(game, new FrameLayout.LayoutParams(-1, -1));
