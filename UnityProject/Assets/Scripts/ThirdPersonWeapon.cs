@@ -9,6 +9,8 @@ public sealed class ThirdPersonWeapon : MonoBehaviour
     [SerializeField] Transform muzzle;
     [SerializeField] float damage = 25f, range = 180f, shotsPerSecond = 8f;
     [SerializeField] int magazineSize = 30, reserveAmmo = 120;
+    [SerializeField, Min(1)] int shotgunPellets = 8;
+    [SerializeField, Min(0f)] float shotgunSpread = .055f;
     [SerializeField] float reloadSeconds = 2.1f;
     [SerializeField] LayerMask hitMask = ~0;
     [SerializeField] int equippedItemId = 1;
@@ -125,6 +127,32 @@ public sealed class ThirdPersonWeapon : MonoBehaviour
         if (!viewCamera) return;
 
         Ray ray = viewCamera.ViewportPointToRay(new Vector3(.5f, .5f, 0));
+        int pellets = EquippedItem != null && EquippedItem.Category == ArsenalCategory.Shotgun
+            ? shotgunPellets : 1;
+        for (int i = 0; i < pellets; i++)
+        {
+            Vector3 direction = ray.direction;
+            if (pellets > 1)
+            {
+                Vector2 spread = Random.insideUnitCircle * shotgunSpread;
+                direction = (direction + viewCamera.transform.right * spread.x +
+                    viewCamera.transform.up * spread.y).normalized;
+            }
+            ApplyRayDamage(new Ray(ray.origin, direction));
+        }
+        ThirdPersonCameraRig cameraRig = viewCamera.GetComponent<ThirdPersonCameraRig>();
+        if (cameraRig) cameraRig.AddRecoil(Random.Range(.45f,.8f), Random.Range(-.18f,.18f));
+        if (muzzle)
+        {
+            muzzle.gameObject.SetActive(true);
+            CancelInvoke(nameof(HideMuzzle));
+            Invoke(nameof(HideMuzzle), .045f);
+        }
+    }
+
+
+    void ApplyRayDamage(Ray ray)
+    {
         RaycastHit[] hits = Physics.RaycastAll(ray, range, hitMask, QueryTriggerInteraction.Ignore);
         System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
         foreach (RaycastHit hit in hits)
@@ -135,14 +163,6 @@ public sealed class ThirdPersonWeapon : MonoBehaviour
             if (healthTarget != null) healthTarget.ApplyDamage(damage, this);
             else if (receiver != null) receiver.ApplyDamage(damage);
             break;
-        }
-        ThirdPersonCameraRig cameraRig = viewCamera.GetComponent<ThirdPersonCameraRig>();
-        if (cameraRig) cameraRig.AddRecoil(Random.Range(.45f,.8f), Random.Range(-.18f,.18f));
-        if (muzzle)
-        {
-            muzzle.gameObject.SetActive(true);
-            CancelInvoke(nameof(HideMuzzle));
-            Invoke(nameof(HideMuzzle), .045f);
         }
     }
 
