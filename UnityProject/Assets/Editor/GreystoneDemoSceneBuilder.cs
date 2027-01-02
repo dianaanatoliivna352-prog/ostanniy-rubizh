@@ -19,6 +19,7 @@ public static class GreystoneDemoSceneBuilder
 
         GameObject terrainRoot = new GameObject("Greystone_World");
         terrainRoot.AddComponent<GreystoneTerrainBootstrap>();
+        terrainRoot.AddComponent<GreystoneWorldDressing>();
 
         GameObject player = new GameObject("Player");
         player.tag = "Player";
