@@ -444,7 +444,7 @@ public class MainActivity extends Activity {
         weeklyTitle.setTypeface(Typeface.DEFAULT_BOLD);
         weeklyPanel.addView(weeklyTitle);
         TextView weeklyRules = new TextView(this);
-        weeklyRules.setText("Двоє гравців заходять в один будинок на Greystone. Перемагає той, хто першим перестріляє суперника.\n\nНАГОРОДА ПЕРЕМОЖЦЮ: 1 РУБІН ♦\n\nОдна нагорода на гравця за тиждень. Повторні перемоги не дають додаткових рубінів.");
+        weeklyRules.setText("Двоє гравців заходять в один будинок на Greystone. Перемагає той, хто першим перестріляє суперника.\n\nЗВИЧАЙНА ЩОТИЖНЕВА ПОДІЯ: переможець отримує 1 РУБІН ♦\n\nНА ВЕЛИКІ СВЯТА: окрема святкова додаткова гра — 3 РУБІНИ ♦ переможцю.\n\nОдна нагорода за відповідну подію на гравця. Повторні перемоги не дають додаткових рубінів.");
         weeklyRules.setTextColor(Color.WHITE);
         weeklyRules.setTextSize(14);
         weeklyRules.setPadding(0, 14, 0, 14);
