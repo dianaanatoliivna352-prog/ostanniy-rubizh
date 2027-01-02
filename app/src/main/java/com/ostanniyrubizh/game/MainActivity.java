@@ -432,6 +432,63 @@ public class MainActivity extends Activity {
             @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
         });
         trainingPanel.addView(layoutChoice);
+
+        TextView sizeTitle = new TextView(this);
+        sizeTitle.setText("РОЗМІР КНОПОК КЕРУВАННЯ");
+        sizeTitle.setTextColor(Color.WHITE);
+        sizeTitle.setPadding(0, 10, 0, 4);
+        trainingPanel.addView(sizeTitle);
+        SeekBar controlSize = new SeekBar(this);
+        controlSize.setMax(100);
+        int savedControlSize = gamePrefs.getInt("control_size", 50);
+        controlSize.setProgress(savedControlSize);
+        float initialScale = 0.75f + savedControlSize * 0.005f;
+        for (int i = 0; i < controls.getChildCount(); i++) {
+            View child = controls.getChildAt(i);
+            child.setScaleX(initialScale);
+            child.setScaleY(initialScale);
+        }
+        controlSize.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {
+                float scale = 0.75f + value * 0.005f;
+                for (int i = 0; i < controls.getChildCount(); i++) {
+                    View child = controls.getChildAt(i);
+                    child.setScaleX(scale);
+                    child.setScaleY(scale);
+                }
+                gamePrefs.edit().putInt("control_size", value).apply();
+            }
+            @Override public void onStartTrackingTouch(SeekBar bar) {}
+            @Override public void onStopTrackingTouch(SeekBar bar) {}
+        });
+        trainingPanel.addView(controlSize);
+
+        TextView opacityTitle = new TextView(this);
+        opacityTitle.setText("ПРОЗОРІСТЬ КНОПОК");
+        opacityTitle.setTextColor(Color.WHITE);
+        opacityTitle.setPadding(0, 10, 0, 4);
+        trainingPanel.addView(opacityTitle);
+        SeekBar controlOpacity = new SeekBar(this);
+        controlOpacity.setMax(100);
+        int savedOpacity = gamePrefs.getInt("control_opacity", 100);
+        controlOpacity.setProgress(savedOpacity);
+        float initialAlpha = 0.25f + savedOpacity * 0.0075f;
+        for (int i = 0; i < controls.getChildCount(); i++) {
+            controls.getChildAt(i).setAlpha(initialAlpha);
+        }
+        controlOpacity.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {
+                float alpha = 0.25f + value * 0.0075f;
+                for (int i = 0; i < controls.getChildCount(); i++) {
+                    controls.getChildAt(i).setAlpha(alpha);
+                }
+                gamePrefs.edit().putInt("control_opacity", value).apply();
+            }
+            @Override public void onStartTrackingTouch(SeekBar bar) {}
+            @Override public void onStopTrackingTouch(SeekBar bar) {}
+        });
+        trainingPanel.addView(controlOpacity);
+
         TextView trainingNote = new TextView(this);
         trainingNote.setText("У тренувальному режимі 8 нерухомих мішеней, вони не стріляють у відповідь. Влучання зменшують їхнє здоров’я. Тут можна підібрати чутливість, приціл і сторону кнопок. Вільне перетягування кнопок та їхній розмір додамо окремо.");
         trainingNote.setTextColor(0xFFD6DED8);
