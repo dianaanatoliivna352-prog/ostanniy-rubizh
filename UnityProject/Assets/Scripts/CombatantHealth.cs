@@ -24,7 +24,10 @@ public sealed class CombatantHealth : MonoBehaviour, IDamageable
         {
             deathHandled = true;
             if (sourceWeapon != null)
+            {
+                sourceWeapon.RecordElimination();
                 KillBoxVisual.Spawn(transform.position, sourceWeapon.EquippedItem, sourceWeapon.EquippedEvolution);
+            }
             if (destroyOnDeath) Destroy(gameObject);
         }
     }
