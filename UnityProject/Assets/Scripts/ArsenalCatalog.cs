@@ -133,9 +133,11 @@ namespace OstanniyRubizh.Arsenal
             Item(70, "Трос-гачок", ArsenalCategory.Tactical, "Допоміжний засіб для переміщення.")
         };
 
+        private static readonly IReadOnlyList<ArsenalItem> ReadOnlyItems = Array.AsReadOnly(Items);
+
         public static IReadOnlyList<ArsenalItem> All
         {
-            get { return Items; }
+            get { return ReadOnlyItems; }
         }
 
         public static int Count
