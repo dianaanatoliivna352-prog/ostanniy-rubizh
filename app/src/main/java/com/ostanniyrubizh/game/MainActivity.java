@@ -84,8 +84,8 @@ public class MainActivity extends Activity {
         controls.setPadding(8, 12, 16, 8);
         outfitLabel = makeButton("ОДЯГ: РОЗВІДНИК");
         weatherLabel = makeButton("ПОГОДА: ЯСНО");
-        outfitLabel.setOnClickListener(v -> { game.renderer.nextOutfit(); updateLabels(); });
-        weatherLabel.setOnClickListener(v -> { game.renderer.nextWeather(); updateLabels(); });
+        outfitLabel.setOnClickListener(v -> onGameThread(() -> { game.renderer.nextOutfit(); runOnUiThread(this::updateLabels); }));
+        weatherLabel.setOnClickListener(v -> onGameThread(() -> { game.renderer.nextWeather(); runOnUiThread(this::updateLabels); }));
         controls.addView(outfitLabel);
         controls.addView(weatherLabel);
         shopLabel = makeButton("МАГАЗИН РУБІНІВ");
@@ -96,19 +96,19 @@ public class MainActivity extends Activity {
         });
         controls.addView(shopLabel);
         TextView weaponLabel = makeButton("ЗМІНИТИ ЗБРОЮ");
-        weaponLabel.setOnClickListener(v -> { game.renderer.switchWeapon(); weaponLabel.setText("ЗБРОЯ: " + game.renderer.getWeaponName()); });
+        weaponLabel.setOnClickListener(v -> onGameThread(() -> { game.renderer.switchWeapon(); runOnUiThread(() -> weaponLabel.setText("ЗБРОЯ: " + game.renderer.getWeaponName())); }));
         controls.addView(weaponLabel);
         fireLabel = makeButton("ВОГОНЬ  •  12");
-        fireLabel.setOnClickListener(v -> game.renderer.fire());
+        fireLabel.setOnClickListener(v -> onGameThread(() -> game.renderer.fire()));
         controls.addView(fireLabel);
         reloadLabel = makeButton("ПЕРЕЗАРЯДКА");
-        reloadLabel.setOnClickListener(v -> game.renderer.reload());
+        reloadLabel.setOnClickListener(v -> onGameThread(() -> game.renderer.reload()));
         controls.addView(reloadLabel);
         medkitLabel = makeButton("АПТЕЧКА  •  +40");
-        medkitLabel.setOnClickListener(v -> { game.renderer.useMedkit(); medkitLabel.setText("АПТЕЧКА  •  " + game.renderer.getMedkits()); });
+        medkitLabel.setOnClickListener(v -> onGameThread(() -> { game.renderer.useMedkit(); runOnUiThread(() -> medkitLabel.setText("АПТЕЧКА  •  " + game.renderer.getMedkits())); }));
         controls.addView(medkitLabel);
         lootLabel = makeButton("ОБШУКАТИ ЯЩИК");
-        lootLabel.setOnClickListener(v -> { game.renderer.collectSupply(); lootLabel.setText(game.renderer.getLootMessage()); });
+        lootLabel.setOnClickListener(v -> onGameThread(() -> { game.renderer.collectSupply(); runOnUiThread(() -> lootLabel.setText(game.renderer.getLootMessage())); }));
         controls.addView(lootLabel);
         inventoryLabel = makeButton("ІНВЕНТАР");
         inventoryLabel.setOnClickListener(v -> {
@@ -128,11 +128,12 @@ public class MainActivity extends Activity {
         controls.addView(mapLabel);
         TextView restartLabel = makeButton("ПОЧАТИ ЗАНОВО");
         restartLabel.setOnClickListener(v -> {
-            game.renderer.restart();
-            lootLabel.setText("ОБШУКАТИ ЯЩИК");
-            medkitLabel.setText("АПТЕЧКА  •  +40");
-            inventoryPanel.setVisibility(View.GONE);
-            inventoryLabel.setText("ІНВЕНТАР");
+            onGameThread(() -> { game.renderer.restart(); runOnUiThread(() -> {
+                lootLabel.setText("ОБШУКАТИ ЯЩИК");
+                medkitLabel.setText("АПТЕЧКА  •  +40");
+                inventoryPanel.setVisibility(View.GONE);
+                inventoryLabel.setText("ІНВЕНТАР");
+            }); });
         });
         controls.addView(restartLabel);
         inventoryPanel = new TextView(this);
@@ -275,6 +276,7 @@ public class MainActivity extends Activity {
             }
         }));
     }
+    private void onGameThread(Runnable action) { if (game != null) game.queueEvent(action); }
     private TextView makeButton(String label) {
         TextView t = new TextView(this);
         t.setText(label); t.setTextColor(Color.WHITE); t.setTextSize(11); t.setTypeface(Typeface.DEFAULT_BOLD);
