@@ -18,5 +18,7 @@ public sealed class CombatantHealth : MonoBehaviour, IDamageable
         if (health <= 0f && destroyOnDeath) Destroy(gameObject);
     }
 
+    public void SetDestroyOnDeath(bool value) { destroyOnDeath = value; }
+
     public void Restore(float amount) { health = Mathf.Min(maxHealth, health + Mathf.Max(0f, amount)); }
 }
