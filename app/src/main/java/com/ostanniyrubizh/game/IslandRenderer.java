@@ -29,7 +29,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     // 0 — слабкий розвідник з пістолетом, 1 — новачок з дешевим автоматом, 2 — неточний стрілець
     private final int[] botType={0,1,2,1,0,2,1,0};
     private static final int MAX_BULLETS=8;
-    private final float[] bulletX=new float[MAX_BULLETS],bulletZ=new float[MAX_BULLETS],bulletLife=new float[MAX_BULLETS];
+    private final float[] bulletX=new float[MAX_BULLETS],bulletZ=new float[MAX_BULLETS],bulletLife=new float[MAX_BULLETS],bulletAngle=new float[MAX_BULLETS];
     private final int[] bulletDamage=new int[MAX_BULLETS];
     private int ammo=12,reserveAmmo=60,pistolAmmo=8,pistolReserve=32,kills=0,health=100,armor=50,medkits=2,wave=1;
     private boolean pistolEquipped=false;
@@ -79,7 +79,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         int activeEnemies=0;
         for(int i=0;i<enemyX.length;i++){if(enemyAlive[i]){activeEnemies++;int type=botType[i];float dx=playerX-enemyX[i],dz=playerZ-enemyZ[i];float dist=(float)Math.sqrt(dx*dx+dz*dz);float preferred=type==0?4.5f:(type==1?6.5f:8.0f);float speed=(type==0?0.48f:(type==1?0.38f:0.30f));float dir=dist>preferred+1.5f?1f:(dist<preferred-1.5f?-0.45f:0f);if(dist>0.01f){enemyX[i]+=dx/dist*speed*dir*dt;enemyZ[i]+=dz/dist*speed*dir*dt;}float range=type==0?6f:(type==1?8f:10f);if(dist<range && health>0){botFireClock[i]+=dt;float cooldown=type==0?4.2f:(type==1?3.6f:4.8f);if(botFireClock[i]>=cooldown){float aim=(float)Math.sin(time*1.7f+i*2.31f);if(aim>0.15f){int hit=(type==1?2:1);if(armor>0){int absorbed=Math.min(armor,hit);armor-=absorbed;hit-=absorbed;}health=Math.max(0,health-hit);}botFireClock[i]=0;}}}}
         if(activeEnemies==0 && health>0){waveBreak+=dt;if(waveBreak>=5f){wave++;waveBreak=0;for(int i=0;i<enemyAlive.length;i++){enemyAlive[i]=true;enemyHealth[i]=100;botFireClock[i]=0;float angle=(float)(i*(Math.PI*2.0/enemyAlive.length)+wave*0.55);float spawnRadius=12+(wave%3)*2;enemyX[i]=Math.max(-27f,Math.min(27f,playerX+(float)Math.cos(angle)*spawnRadius));enemyZ[i]=Math.max(-27f,Math.min(27f,playerZ+(float)Math.sin(angle)*spawnRadius));}}}else waveBreak=0;
-        for(int b=0;b<MAX_BULLETS;b++){if(bulletLife[b]>0){bulletX[b]-=(float)Math.sin(cameraAngle)*12f*dt;bulletZ[b]-=(float)Math.cos(cameraAngle)*12f*dt;bulletLife[b]-=dt;if(bulletX[b]<-34||bulletX[b]>34||bulletZ[b]<-34||bulletZ[b]>34)bulletLife[b]=0;for(int i=0;i<enemyX.length&&bulletLife[b]>0;i++){if(enemyAlive[i]){float dx=bulletX[b]-enemyX[i],dz=bulletZ[b]-enemyZ[i];if(dx*dx+dz*dz<1.8f){enemyHealth[i]=Math.max(0,enemyHealth[i]-bulletDamage[b]);if(enemyHealth[i]==0){enemyAlive[i]=false;kills++;lootDropX[i]=enemyX[i];lootDropZ[i]=enemyZ[i];lootDropType[i]=i%3;lootDropAvailable[i]=true;}bulletLife[b]=0;}}}}}
+        for(int b=0;b<MAX_BULLETS;b++){if(bulletLife[b]>0){bulletX[b]-=(float)Math.sin(bulletAngle[b])*18f*dt;bulletZ[b]-=(float)Math.cos(bulletAngle[b])*18f*dt;bulletLife[b]-=dt;if(bulletX[b]<-34||bulletX[b]>34||bulletZ[b]<-34||bulletZ[b]>34)bulletLife[b]=0;for(int i=0;i<enemyX.length&&bulletLife[b]>0;i++){if(enemyAlive[i]){float dx=bulletX[b]-enemyX[i],dz=bulletZ[b]-enemyZ[i];if(dx*dx+dz*dz<1.8f){enemyHealth[i]=Math.max(0,enemyHealth[i]-bulletDamage[b]);if(enemyHealth[i]==0){enemyAlive[i]=false;kills++;lootDropX[i]=enemyX[i];lootDropZ[i]=enemyZ[i];lootDropType[i]=i%3;lootDropAvailable[i]=true;}bulletLife[b]=0;}}}}}
         float cx=playerX+(float)Math.sin(cameraAngle)*7f, cz=playerZ+(float)Math.cos(cameraAngle)*7f;
         Matrix.setLookAtM(view,0,cx,4.8f,cz,playerX,1.15f,playerZ,0,1,0);
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT|GLES20.GL_DEPTH_BUFFER_BIT);GLES20.glUseProgram(program);
@@ -204,11 +204,11 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         enemyX[0]=-8f;enemyX[1]=12f;enemyX[2]=18f;enemyX[3]=-19f;enemyX[4]=-24f;enemyX[5]=25f;enemyX[6]=3f;enemyX[7]=-5f;
         enemyZ[0]=8f;enemyZ[1]=13f;enemyZ[2]=-16f;enemyZ[3]=-8f;enemyZ[4]=-18f;enemyZ[5]=16f;enemyZ[6]=25f;enemyZ[7]=-25f;
         for(int i=0;i<enemyAlive.length;i++){enemyAlive[i]=true;enemyHealth[i]=100;botFireClock[i]=0;lootDropAvailable[i]=false;}
-        for(int b=0;b<MAX_BULLETS;b++)bulletLife[b]=0;damageClock=0;
+        for(int b=0;b<MAX_BULLETS;b++){bulletLife[b]=0;bulletDamage[b]=0;bulletAngle[b]=0;}damageClock=0;
         supplyAvailable=true;lootMessage="ЗНАЙДИ ЯЩИК У GREYSTONE";
         moveX=0;moveY=0;
     }
-    public void fire(){if(health<=0)return;int slot=-1;for(int b=0;b<MAX_BULLETS;b++){if(bulletLife[b]<=0){slot=b;break;}}if(slot<0)return;int damage;if(pistolEquipped){if(pistolAmmo<=0)return;pistolAmmo--;damage=22;}else{if(ammo<=0)return;ammo--;damage=34;}bulletX[slot]=playerX;bulletZ[slot]=playerZ;bulletLife[slot]=1.8f;bulletDamage[slot]=damage;}
+    public void fire(){if(health<=0)return;int slot=-1;for(int b=0;b<MAX_BULLETS;b++){if(bulletLife[b]<=0){slot=b;break;}}if(slot<0)return;int damage;if(pistolEquipped){if(pistolAmmo<=0)return;pistolAmmo--;damage=22;}else{if(ammo<=0)return;ammo--;damage=34;}bulletAngle[slot]=cameraAngle;bulletX[slot]=playerX-(float)Math.sin(cameraAngle)*0.8f;bulletZ[slot]=playerZ-(float)Math.cos(cameraAngle)*0.8f;bulletLife[slot]=1.2f;bulletDamage[slot]=damage;}
     public void switchWeapon(){pistolEquipped=!pistolEquipped;}
     public String getWeaponName(){return pistolEquipped?"ПІСТОЛЕТ":"ШТУРМОВА ГВИНТІВКА";}
     public int getCurrentAmmo(){return pistolEquipped?pistolAmmo:ammo;}
