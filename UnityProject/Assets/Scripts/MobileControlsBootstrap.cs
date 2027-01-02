@@ -36,6 +36,7 @@ public sealed class MobileControlsBootstrap : MonoBehaviour
         knobRect.sizeDelta = new Vector2(82,82);
         move.Configure(stickRect, knobRect);
 
+        Action("PRONE", MobileActionButton.Action.Prone, new Vector2(.65f,.16f), new Vector2(.77f,.29f));
         Action("SPRINT", MobileActionButton.Action.Sprint, new Vector2(.79f,.16f), new Vector2(.91f,.29f));
         Action("JUMP", MobileActionButton.Action.Jump, new Vector2(.88f,.34f), new Vector2(.98f,.48f));
         Action("CROUCH", MobileActionButton.Action.Crouch, new Vector2(.76f,.34f), new Vector2(.87f,.48f));
@@ -44,7 +45,20 @@ public sealed class MobileControlsBootstrap : MonoBehaviour
         Action("RELOAD", MobileActionButton.Action.Reload, new Vector2(.86f,.39f), new Vector2(.98f,.49f));
     }
 
-    void OnApplicationPause(bool paused)\n    {\n        if (paused) ResetInputState();\n    }\n\n    void OnDisable() { ResetInputState(); }\n\n    static void ResetInputState()\n    {\n        MobileInputState.Reset();\n        CombatInputState.Reset();\n    }\n\n    GameObject Panel(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Color color)
+    void OnApplicationPause(bool paused)
+    {
+        if (paused) ResetInputState();
+    }
+
+    void OnDisable() { ResetInputState(); }
+
+    static void ResetInputState()
+    {
+        MobileInputState.Reset();
+        CombatInputState.Reset();
+    }
+
+    GameObject Panel(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Color color)
     {
         GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
         go.transform.SetParent(parent, false);
