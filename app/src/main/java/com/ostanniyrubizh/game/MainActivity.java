@@ -168,6 +168,13 @@ public class MainActivity extends Activity {
             shopPanel.setVisibility(View.GONE);
         });
         controls.addView(demoFeedbackButton);
+        TextView helpButton = makeButton("ЯК ГРАТИ • ДОПОМОГА");
+        helpButton.setOnClickListener(v -> new android.app.AlertDialog.Builder(this)
+            .setTitle("ОСТАННІЙ РУБІЖ • ПАМ’ЯТКА ДЕМО")
+            .setMessage("КЕРУВАННЯ\\nЛіва половина екрана — рух персонажа. Проведи пальцем у потрібний бік.\\nПрава половина — поворот камери.\\n\\nБІЙ\\n«ВОГОНЬ» — постріл. «ПЕРЕЗАРЯДКА» — поповнити магазин. «ЗМІНИТИ ЗБРОЮ» — перемкнути автомат і пістолет.\\n\\nВИЖИВАННЯ\\nЗбирай ящик Greystone та здобич після перемоги над ботами. Аптечка відновлює здоров’я. Слідкуй за здоров’ям і бронею.\\n\\nРЕЖИМИ\\nСОЛО, ДУО та СКВАД поки лише локальний вибір у демо. Онлайн-команди, друзі та матчі ще не підключені.\\n\\nЦЕ ДЕМО\\nУ грі є тренувальні боти, острів Greystone та базові механіки. Для онлайн-гри на 50 гравців потрібен окремий сервер.")
+            .setPositiveButton("ЗРОЗУМІЛО", null)
+            .show());
+        controls.addView(helpButton);
         TextView trainingButton = makeButton("НАВЧАЛЬНИЙ ДВІР");
         trainingButton.setOnClickListener(v -> {
             boolean open = trainingPanel.getVisibility() != View.VISIBLE;
