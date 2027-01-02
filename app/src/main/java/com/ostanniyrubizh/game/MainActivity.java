@@ -33,7 +33,8 @@ import java.util.Map;
 public class MainActivity extends Activity {
     private GameSurface game;
     private TextView hud, outfitLabel, weatherLabel, fireLabel, medkitLabel, reloadLabel, lootLabel, inventoryLabel, inventoryPanel, mapLabel, mapPanel, shopLabel, shopBalance;
-    private LinearLayout shopPanel, reportPanel, committeePanel, ownerPanel, trainingPanel;
+    private LinearLayout shopPanel, reportPanel, committeePanel, ownerPanel, trainingPanel, weeklyPanel;
+    private TextView weeklyCountdown;
     private EditText reportPlayerInput, reportDetailsInput;
     private Spinner reportReasonSpinner;
     private TextView reportCountLabel;
@@ -62,6 +63,7 @@ public class MainActivity extends Activity {
                 if (mapPanel != null && mapPanel.getVisibility() == View.VISIBLE) mapPanel.setText(game.renderer.getMapText());
                 if (fireLabel != null) fireLabel.setText("ВОГОНЬ  •  " + game.renderer.getCurrentAmmo() + " / " + game.renderer.getCurrentReserve());
                 if (shopBalance != null) shopBalance.setText("ВАШ БАЛАНС: " + rubyBalance + " ♦");
+                if (weeklyCountdown != null && weeklyPanel.getVisibility() == View.VISIBLE) weeklyCountdown.setText(getWeeklyDuelCountdown());
                 handler.postDelayed(this, 700);
             }
         }
@@ -106,6 +108,17 @@ public class MainActivity extends Activity {
             shopPanel.setVisibility(View.GONE);
         });
         controls.addView(trainingButton);
+        TextView weeklyButton = makeButton("ЩОТИЖНЕВА ГРА • 1 ♦");
+        weeklyButton.setOnClickListener(v -> {
+            boolean open = weeklyPanel.getVisibility() != View.VISIBLE;
+            weeklyPanel.setVisibility(open ? View.VISIBLE : View.GONE);
+            trainingPanel.setVisibility(View.GONE);
+            reportPanel.setVisibility(View.GONE);
+            committeePanel.setVisibility(View.GONE);
+            ownerPanel.setVisibility(View.GONE);
+            shopPanel.setVisibility(View.GONE);
+        });
+        controls.addView(weeklyButton);
         TextView reportButton = makeButton("СКАРГА / МОДЕРАТОРИ");
         reportButton.setOnClickListener(v -> {
             boolean open = reportPanel.getVisibility() != View.VISIBLE;
@@ -420,10 +433,59 @@ public class MainActivity extends Activity {
         trainingParams.setMargins(24, 24, 24, 24);
         root.addView(trainingPanel, trainingParams);
 
+        weeklyPanel = new LinearLayout(this);
+        weeklyPanel.setOrientation(LinearLayout.VERTICAL);
+        weeklyPanel.setPadding(24, 22, 24, 22);
+        weeklyPanel.setBackgroundColor(0xF01B2923);
+        TextView weeklyTitle = new TextView(this);
+        weeklyTitle.setText("ЩОТИЖНЕВА ПОДІЯ • ДУЕЛЬ У БУДИНКУ");
+        weeklyTitle.setTextColor(0xFFFFD76A);
+        weeklyTitle.setTextSize(19);
+        weeklyTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        weeklyPanel.addView(weeklyTitle);
+        TextView weeklyRules = new TextView(this);
+        weeklyRules.setText("Двоє гравців заходять в один будинок на Greystone. Перемагає той, хто першим перестріляє суперника.\n\nНАГОРОДА ПЕРЕМОЖЦЮ: 1 РУБІН ♦\n\nОдна нагорода на гравця за тиждень. Повторні перемоги не дають додаткових рубінів.");
+        weeklyRules.setTextColor(Color.WHITE);
+        weeklyRules.setTextSize(14);
+        weeklyRules.setPadding(0, 14, 0, 14);
+        weeklyPanel.addView(weeklyRules);
+        weeklyCountdown = new TextView(this);
+        weeklyCountdown.setTextColor(0xFFFFD76A);
+        weeklyCountdown.setTextSize(16);
+        weeklyCountdown.setTypeface(Typeface.DEFAULT_BOLD);
+        weeklyPanel.addView(weeklyCountdown);
+        TextView weeklyServerNote = new TextView(this);
+        weeklyServerNote.setText("Розклад показує час наступної події. Онлайн-підбір суперника, сам бій і видача рубіна потребують серверу; локально рубіни за цю подію не нараховуються, щоб їх не можна було накрутити.");
+        weeklyServerNote.setTextColor(0xFFD6DED8);
+        weeklyServerNote.setTextSize(11);
+        weeklyServerNote.setPadding(0, 12, 0, 10);
+        weeklyPanel.addView(weeklyServerNote);
+        TextView weeklyClose = makeButton("ЗАКРИТИ");
+        weeklyClose.setOnClickListener(v -> weeklyPanel.setVisibility(View.GONE));
+        weeklyPanel.addView(weeklyClose);
+        weeklyPanel.setVisibility(View.GONE);
+        FrameLayout.LayoutParams weeklyParams = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
+        weeklyParams.setMargins(24, 24, 24, 24);
+        root.addView(weeklyPanel, weeklyParams);
+
         root.addView(controls, new FrameLayout.LayoutParams(-2, -2, (gamePrefs.getInt("control_layout", 0) == 0 ? Gravity.TOP | Gravity.RIGHT : Gravity.TOP | Gravity.LEFT)));
         setContentView(root);
         initBilling();
         handler.post(refresh);
+    }
+    private String getWeeklyDuelCountdown() {
+        java.util.Calendar next = java.util.Calendar.getInstance();
+        next.set(java.util.Calendar.DAY_OF_WEEK, java.util.Calendar.SUNDAY);
+        next.set(java.util.Calendar.HOUR_OF_DAY, 20);
+        next.set(java.util.Calendar.MINUTE, 0);
+        next.set(java.util.Calendar.SECOND, 0);
+        next.set(java.util.Calendar.MILLISECOND, 0);
+        if (next.getTimeInMillis() <= System.currentTimeMillis()) next.add(java.util.Calendar.WEEK_OF_YEAR, 1);
+        long left = next.getTimeInMillis() - System.currentTimeMillis();
+        long days = left / 86400000L;
+        long hours = (left / 3600000L) % 24;
+        long minutes = (left / 60000L) % 60;
+        return "НАСТУПНА ПОДІЯ: НЕДІЛЯ, 20:00 • ЧЕРЕЗ " + days + " ДН. " + hours + " ГОД. " + minutes + " ХВ.";
     }
     private void submitPlayerReport() {
         String player = reportPlayerInput.getText().toString().trim();
