@@ -45,6 +45,16 @@ Unity Editor у цьому середовищі не запускався. Сц�
 
 У репозиторії також збережено попередній Android-проєкт на Java/OpenGL. Його GitHub Actions workflow збирає саме старий прототип командою `gradle assembleDebug`. Такий APK **не є Unity-версією «Останнього рубежу»** і не повинен видаватися за нову PUBG-подібну демоверсію.
 
+## Автоматична Unity Android-збірка
+
+Workflow `.github/workflows/unity-android.yml` призначений саме для Unity-демо на Unity 2022.3.20f1. Він створює сцену Greystone через Editor build method, додає її до Build Settings і намагається зібрати ARM64 APK. Артефакт після успішного завершення буде доступний у GitHub Actions під назвою `Ostanniy-Rubizh-Greystone-Demo`.
+
+Для запуску Unity у GitHub Actions власник репозиторію має додати в **Settings → Secrets and variables → Actions** секрети ліцензії Unity: `UNITY_LICENSE`, `UNITY_EMAIL` і `UNITY_PASSWORD` відповідно до інструкцій GameCI/Unity. Без дійсної ліцензії та встановленого Android Build Support workflow не зможе завершити збірку. Не публікуйте файл ліцензії чи пароль у репозиторії.
+
+Старий workflow `.github/workflows/main.yml` тепер окремо підписаний як Legacy Java Prototype і збирає лише попередній Java/OpenGL прототип. Його APK не є Unity-демоверсією.
+
+**Статус:** наявність workflow та build script ще не означає, що Unity APK успішно зібраний. Потрібні секрети Unity, успішний CI-запуск, перевірка встановлення й тестування на Android-пристрої.
+
 ## Документація Unity
 
 Детальний опис скриптів, поточних обмежень і кроків створення тестової сцени: [UnityProject/README.md](UnityProject/README.md).
