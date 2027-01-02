@@ -633,7 +633,9 @@ public class MainActivity extends Activity {
                 return;
             }
             int count = gamePrefs.getInt("demo_feedback_count", 0) + 1;
-            String entry = "Категорія: " + demoFeedbackType.getSelectedItem().toString()
+            String savedAt = new java.text.SimpleDateFormat("dd.MM.yyyy HH:mm", java.util.Locale.getDefault()).format(new java.util.Date());
+            String entry = "Дата: " + savedAt
+                + "\\nКатегорія: " + demoFeedbackType.getSelectedItem().toString()
                 + "\\nОпис: " + details;
             gamePrefs.edit().putInt("demo_feedback_count", count)
                 .putString("demo_feedback_" + count, entry).apply();
