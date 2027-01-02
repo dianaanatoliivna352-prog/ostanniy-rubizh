@@ -167,6 +167,9 @@ namespace OstanniyRubizh.Arsenal
             }
 
             var ids = new HashSet<int>();
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var killChatEffects = new HashSet<string>(StringComparer.Ordinal);
+            var killBoxEffects = new HashSet<string>(StringComparer.Ordinal);
             var categoryCounts = new Dictionary<ArsenalCategory, int>();
             for (int i = 0; i < Items.Length; i++)
             {
@@ -186,6 +189,26 @@ namespace OstanniyRubizh.Arsenal
                 if (string.IsNullOrWhiteSpace(item.Name) || string.IsNullOrWhiteSpace(item.Description))
                 {
                     Debug.LogError("Arsenal item " + item.Id + " is missing its name or description.");
+                    return false;
+                }
+
+                if (!names.Add(item.Name.Trim()))
+                {
+                    Debug.LogError("Arsenal catalogue contains a duplicate item name: " + item.Name);
+                    return false;
+                }
+
+                if (string.IsNullOrWhiteSpace(item.KillChatEffect) ||
+                    !killChatEffects.Add(item.KillChatEffect))
+                {
+                    Debug.LogError("Arsenal item " + item.Id + " has a missing or duplicate Kill Chat effect ID.");
+                    return false;
+                }
+
+                if (string.IsNullOrWhiteSpace(item.KillBoxEffect) ||
+                    !killBoxEffects.Add(item.KillBoxEffect))
+                {
+                    Debug.LogError("Arsenal item " + item.Id + " has a missing or duplicate Kill Box effect ID.");
                     return false;
                 }
 
