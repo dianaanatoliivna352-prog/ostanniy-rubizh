@@ -46,8 +46,15 @@ namespace OstanniyRubizh.Progression
         public static bool RecordElimination(int weaponId)
         {
             if (ArsenalCatalog.FindById(weaponId) == null) return false;
+
+            int current = GetEliminations(weaponId);
+            // The mastery tiers stop at 50. Keep the lifetime counter safe from
+            // integer overflow without repeatedly writing an unchanged value.
+            if (current == int.MaxValue) return false;
+
             WeaponEvolution before = GetEvolution(weaponId);
-            PlayerPrefs.SetInt(KeyPrefix + weaponId, GetEliminations(weaponId) + 1);
+            int updated = current + 1;
+            PlayerPrefs.SetInt(KeyPrefix + weaponId, updated);
             PlayerPrefs.Save();
             return GetEvolution(weaponId) != before;
         }
