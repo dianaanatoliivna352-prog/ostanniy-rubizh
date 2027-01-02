@@ -27,6 +27,7 @@ public static class GreystoneDemoSceneBuilder
         motor.center = new Vector3(0, .9f, 0);
         player.AddComponent<SoldierCharacterVisual>();
         player.AddComponent<ThirdPersonPlayerController>();
+        player.AddComponent<ThirdPersonWeapon>();
 
         GameObject cameraObject = new GameObject("Main Camera");
         cameraObject.tag = "MainCamera";
@@ -41,6 +42,21 @@ public static class GreystoneDemoSceneBuilder
 
         GameObject mobileHud = new GameObject("Mobile_Controls", typeof(RectTransform), typeof(Canvas), typeof(MobileControlsBootstrap));
         mobileHud.GetComponent<Canvas>().sortingOrder = 20;
+
+        GameObject combatHud = new GameObject("Combat_HUD", typeof(RectTransform), typeof(Canvas), typeof(CombatHud));
+        Canvas hudCanvas = combatHud.GetComponent<Canvas>();
+        hudCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        hudCanvas.sortingOrder = 30;
+        CanvasScaler hudScaler = combatHud.AddComponent<CanvasScaler>();
+        hudScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        hudScaler.referenceResolution = new Vector2(1920, 1080);
+        combatHud.AddComponent<GraphicRaycaster>();
+
+        GameObject target = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        target.name = "Training_Target";
+        target.transform.position = new Vector3(0, 3.15f, 18f);
+        target.transform.localScale = new Vector3(.9f, 1.35f, .9f);
+        target.AddComponent<TrainingTarget>();
 
         GameObject sun = new GameObject("Sun");
         Light light = sun.AddComponent<Light>();
