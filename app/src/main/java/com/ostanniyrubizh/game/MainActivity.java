@@ -57,7 +57,7 @@ public class MainActivity extends Activity {
                     gamePrefs.edit().putInt("coin_balance", coinBalance).apply();
                     lastRewardedKills = currentKills;
                 }
-                hud.setText("ОСТАННІЙ РУБІЖ  •  GREYSTONE\nМОНЕТИ: " + coinBalance + "   РУБІНИ: " + rubyBalance + " ♦\n" + game.renderer.getHudStats());
+                hud.setText("ОСТАННІЙ РУБІЖ  •  GREYSTONE\nМОНЕТИ: " + coinBalance + "   РУБІНИ: " + rubyBalance + " ♦\n" + (game.renderer.isTrainingMode() ? game.renderer.getTrainingStats() : game.renderer.getHudStats()));
                 if (inventoryPanel != null && inventoryPanel.getVisibility() == View.VISIBLE) inventoryPanel.setText(game.renderer.getInventoryText());
                 if (mapPanel != null && mapPanel.getVisibility() == View.VISIBLE) mapPanel.setText(game.renderer.getMapText());
                 if (fireLabel != null) fireLabel.setText("ВОГОНЬ  •  " + game.renderer.getCurrentAmmo() + " / " + game.renderer.getCurrentReserve());
@@ -340,6 +340,15 @@ public class MainActivity extends Activity {
         trainingTitle.setTextSize(18);
         trainingTitle.setTypeface(Typeface.DEFAULT_BOLD);
         trainingPanel.addView(trainingTitle);
+        TextView trainingStart = makeButton("УВІЙТИ / ВИЙТИ З ТРЕНУВАННЯ");
+        trainingStart.setOnClickListener(v -> {
+            onGameThread(() -> {
+                boolean enable = !game.renderer.isTrainingMode();
+                game.renderer.setTrainingMode(enable);
+                runOnUiThread(() -> Toast.makeText(this, enable ? "Тренувальний двір: мішені активні. Стріляй!" : "Повернення до звичайного режиму.", Toast.LENGTH_SHORT).show());
+            });
+        });
+        trainingPanel.addView(trainingStart);
         TextView aimTitle = new TextView(this);
         aimTitle.setText("ЧУТЛИВІСТЬ ПОВОРОТУ КАМЕРИ");
         aimTitle.setTextColor(Color.WHITE);
@@ -398,7 +407,7 @@ public class MainActivity extends Activity {
         });
         trainingPanel.addView(layoutChoice);
         TextView trainingNote = new TextView(this);
-        trainingNote.setText("Тут можна тренувати прицілювання та підібрати зручне керування. Вільне перетягування кожної кнопки й окрема бойова зона тренувань будуть наступним етапом.");
+        trainingNote.setText("У тренувальному режимі 8 нерухомих мішеней, вони не стріляють у відповідь. Влучання зменшують їхнє здоров’я. Тут можна підібрати чутливість, приціл і сторону кнопок. Вільне перетягування кнопок та їхній розмір додамо окремо.");
         trainingNote.setTextColor(0xFFD6DED8);
         trainingNote.setTextSize(11);
         trainingNote.setPadding(0, 12, 0, 8);
