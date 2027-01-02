@@ -18,7 +18,7 @@ import android.os.Looper;
 
 public class MainActivity extends Activity {
     private GameSurface game;
-    private TextView hud, outfitLabel, weatherLabel, fireLabel, medkitLabel, reloadLabel, lootLabel, inventoryLabel, inventoryPanel, mapLabel, mapPanel, pauseLabel;
+    private TextView hud, outfitLabel, weatherLabel, fireLabel, medkitLabel, reloadLabel, lootLabel, inventoryLabel, inventoryPanel, mapLabel, mapPanel;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable refresh = new Runnable() {
         @Override public void run() {
@@ -58,13 +58,6 @@ public class MainActivity extends Activity {
         weatherLabel.setOnClickListener(v -> { game.renderer.nextWeather(); updateLabels(); });
         controls.addView(outfitLabel);
         controls.addView(weatherLabel);
-        pauseLabel = makeButton("ПАУЗА");
-        pauseLabel.setOnClickListener(v -> {
-            boolean paused = !game.renderer.isPaused();
-            game.renderer.setPaused(paused);
-            pauseLabel.setText(paused ? "ПРОДОВЖИТИ" : "ПАУЗА");
-        });
-        controls.addView(pauseLabel);
         TextView weaponLabel = makeButton("ЗМІНИТИ ЗБРОЮ");
         weaponLabel.setOnClickListener(v -> { game.renderer.switchWeapon(); weaponLabel.setText("ЗБРОЯ: " + game.renderer.getWeaponName()); });
         controls.addView(weaponLabel);
@@ -99,7 +92,6 @@ public class MainActivity extends Activity {
         TextView restartLabel = makeButton("ПОЧАТИ ЗАНОВО");
         restartLabel.setOnClickListener(v -> {
             game.renderer.restart();
-            pauseLabel.setText("ПАУЗА");
             lootLabel.setText("ОБШУКАТИ ЯЩИК");
             medkitLabel.setText("АПТЕЧКА  •  +40");
             inventoryPanel.setVisibility(View.GONE);
