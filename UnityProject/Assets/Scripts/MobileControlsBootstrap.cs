@@ -44,7 +44,7 @@ public sealed class MobileControlsBootstrap : MonoBehaviour
         Action("RELOAD", MobileActionButton.Action.Reload, new Vector2(.86f,.39f), new Vector2(.98f,.49f));
     }
 
-    GameObject Panel(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Color color)
+    void OnApplicationPause(bool paused)\n    {\n        if (paused) ResetInputState();\n    }\n\n    void OnDisable() { ResetInputState(); }\n\n    static void ResetInputState()\n    {\n        MobileInputState.Reset();\n        CombatInputState.Reset();\n    }\n\n    GameObject Panel(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Color color)
     {
         GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
         go.transform.SetParent(parent, false);
