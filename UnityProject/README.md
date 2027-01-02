@@ -1,16 +1,28 @@
 # Останній рубіж — Unity prototype foundation
 
-This folder starts the migration away from the old Java/OpenGL blockout.
+Це початок переходу від старого Java/OpenGL прототипу до окремого Unity-проєкту. Важливо: **це ще не готова гра і не APK**. Поточні зміни створюють базову сцену та силует солдата, але не замінюють професійні 3D-моделі й анімації.
 
-## Included
-- Third-person character motor with walk, sprint, jump and crouch input.
-- Shoulder camera with mouse look and collision avoidance.
-- Procedural island terrain bootstrap for the original Greystone map.
+## Що додано
+- Процедурний острів Greystone з береговою лінією та пагорбами.
+- Контролер персонажа від третьої особи: ходьба, біг, стрибок і присідання.
+- Камера через плече з обертанням мишкою та уникненням перешкод.
+- Оригінальний неквадратний силует бійця: голова, шолом, бронежилет, руки, ноги, чоботи, рюкзак і базовий макет гвинтівки.
+- Проста процедурна анімація кроку.
+- Редакторська команда для автоматичного створення тестової сцени.
 
-## Not included yet
-This is **not a playable APK** and not a PUBG-quality demo. Character meshes, rigged animations, clothing/armor assets, weapons, buildings, vegetation, mobile touch controls, audio, optimization, Android build settings and multiplayer backend still need to be added and tested.
+## Як створити тестову сцену
+1. Створи Unity 2022.3 LTS або новіший 3D-проєкт.
+2. Скопіюй папку `Assets` з цього каталогу в Unity-проєкт.
+3. Відкрий меню **Ostanniy Rubizh → Build Greystone Demo Scene**.
+4. Unity створить сцену `Assets/Scenes/GreystoneDemo.unity` та додасть її до Build Settings.
+5. Для тесту на ПК потрібен старий Input Manager (Active Input Handling: Input Manager або Both).
 
-## Unity setup
-Create a Unity 2022.3 LTS or newer 3D project, copy `Assets/Scripts` into its Assets folder, add a TerrainBootstrap object with GreystoneTerrainBootstrap, create a humanoid player with CharacterController and Animator, and assign the camera target. The controller currently uses Unity's legacy Input Manager; configure it in Player Settings.
+## Що ще потрібно до справжньої демоверсії
+- Художньо створена людина з якісною анатомією, скелетом, одягом/бронею та повним набором анімацій. Поточний боєць — лише тимчасовий процедурний макет.
+- Повноцінні зброя, прицілювання, віддача, перезаряджання та звуки.
+- Будинки, рослинність, дороги, транспорт і деталізація острова.
+- Мобільні сенсорні джойстики й кнопки, адаптивний HUD та оптимізація Android.
+- Боти, мережевий сервер, матчмейкінг, акаунти й серверний античіт.
+- Налаштування Android SDK/NDK та перевірена Android-збірка.
 
-All art and the Greystone map must be original assets; PUBG is a gameplay/visual reference only.
+Отже, ця гілка **не містить PUBG-подібного готового APK**. PUBG використовується лише як жанровий орієнтир; усі моделі та карта мають бути оригінальними.
