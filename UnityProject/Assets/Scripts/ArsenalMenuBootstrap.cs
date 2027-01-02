@@ -30,6 +30,13 @@ public sealed class ArsenalMenuBootstrap : MonoBehaviour
 
     void Awake()
     {
+        if (!ArsenalCatalog.ValidateCount())
+        {
+            Debug.LogError("Arsenal menu was disabled because the catalogue failed validation.");
+            enabled = false;
+            return;
+        }
+
         uiFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
         playerWeapon = FindObjectOfType<ThirdPersonWeapon>();
         BuildOpenButton();
