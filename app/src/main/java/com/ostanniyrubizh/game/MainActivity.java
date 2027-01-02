@@ -649,9 +649,13 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) { }
             String playerNickname = gamePrefs.getString("player_nickname", "Без імені");
             String currentMode = getModeDisplayName();
+            String deviceInfo = android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL;
+            String androidVersion = android.os.Build.VERSION.RELEASE + " (API " + android.os.Build.VERSION.SDK_INT + ")";
             String entry = "Версія гри: " + appVersion
                 + "\\nГравець: " + playerNickname
                 + "\\nРежим: " + currentMode
+                + "\\nПристрій: " + deviceInfo
+                + "\\nAndroid: " + androidVersion
                 + "\\nДата: " + savedAt
                 + "\\nКатегорія: " + demoFeedbackType.getSelectedItem().toString()
                 + "\\nВажливість: " + demoFeedbackPriority.getSelectedItem().toString()
