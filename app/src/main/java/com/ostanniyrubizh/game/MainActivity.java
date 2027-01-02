@@ -21,6 +21,8 @@ import android.view.View;
 import android.os.Handler;
 import android.os.Looper;
 import android.content.SharedPreferences;
+import android.content.ClipboardManager;
+import android.content.ClipData;
 import com.android.billingclient.api.BillingClient;
 import com.android.billingclient.api.BillingResult;
 import com.android.billingclient.api.PendingPurchasesParams;
@@ -640,6 +642,27 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "Відгук збережено на пристрої. Він ще не надісланий розробнику.", Toast.LENGTH_LONG).show();
         });
         demoFeedbackPanel.addView(saveDemoFeedback);
+        TextView copyDemoFeedback = makeButton("СКОПІЮВАТИ ВСІ ВІДГУКИ");
+        copyDemoFeedback.setOnClickListener(v -> {
+            int count = gamePrefs.getInt("demo_feedback_count", 0);
+            if (count == 0) {
+                Toast.makeText(this, "Поки що відгуків немає.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            StringBuilder allFeedback = new StringBuilder("ОСТАННІЙ РУБІЖ • ВІДГУКИ ТЕСТУВАЛЬНИКА\\n\\n");
+            for (int index = 1; index <= count; index++) {
+                String saved = gamePrefs.getString("demo_feedback_" + index, "");
+                if (saved != null && !saved.isEmpty()) {
+                    allFeedback.append(index).append(". ").append(saved).append("\\n\\n");
+                }
+            }
+            ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (clipboard != null) {
+                clipboard.setPrimaryClip(ClipData.newPlainText("Відгуки демоверсії", allFeedback.toString()));
+                Toast.makeText(this, "Усі відгуки скопійовано. Можеш вставити їх у повідомлення.", Toast.LENGTH_LONG).show();
+            }
+        });
+        demoFeedbackPanel.addView(copyDemoFeedback);
         TextView closeDemoFeedback = makeButton("ЗАКРИТИ");
         closeDemoFeedback.setOnClickListener(v -> demoFeedbackPanel.setVisibility(View.GONE));
         demoFeedbackPanel.addView(closeDemoFeedback);
