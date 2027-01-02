@@ -18,13 +18,25 @@ namespace OstanniyRubizh.Arsenal
     [Serializable]
     public sealed class ArsenalItem
     {
-        public int Id;
-        public string Name;
-        public ArsenalCategory Category;
-        public string Description;
-        public bool CanHaveFiveVisualEvolutions = true;
-        public string KillChatEffect;
-        public string KillBoxEffect;
+        public int Id { get; private set; }
+        public string Name { get; private set; }
+        public ArsenalCategory Category { get; private set; }
+        public string Description { get; private set; }
+        public bool CanHaveFiveVisualEvolutions { get; private set; }
+        public string KillChatEffect { get; private set; }
+        public string KillBoxEffect { get; private set; }
+
+        public ArsenalItem(int id, string name, ArsenalCategory category, string description,
+            bool canHaveFiveVisualEvolutions, string killChatEffect, string killBoxEffect)
+        {
+            Id = id;
+            Name = name;
+            Category = category;
+            Description = description;
+            CanHaveFiveVisualEvolutions = canHaveFiveVisualEvolutions;
+            KillChatEffect = killChatEffect;
+            KillBoxEffect = killBoxEffect;
+        }
     }
 
     /// <summary>
@@ -263,16 +275,14 @@ namespace OstanniyRubizh.Arsenal
 
         private static ArsenalItem Item(int id, string name, ArsenalCategory category, string description)
         {
-            return new ArsenalItem
-            {
-                Id = id,
-                Name = name,
-                Category = category,
-                Description = description,
-                CanHaveFiveVisualEvolutions = true,
-                KillChatEffect = "KillChat_" + id.ToString("00"),
-                KillBoxEffect = "KillBox_" + id.ToString("00")
-            };
+            return new ArsenalItem(
+                id,
+                name,
+                category,
+                description,
+                true,
+                "KillChat_" + id.ToString("00"),
+                "KillBox_" + id.ToString("00"));
         }
     }
 }
