@@ -66,6 +66,7 @@ public static class GreystoneDemoSceneBuilder
         combatHud.AddComponent<TacticalHudMap>();
         combatHud.AddComponent<LanguageCycleButton>();
         combatHud.AddComponent<KillFeedHud>();
+        combatHud.AddComponent<DemoMatchController>();
 
         new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
 
