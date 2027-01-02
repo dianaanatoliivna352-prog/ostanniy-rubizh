@@ -13,9 +13,10 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     private final float[] projection=new float[16], view=new float[16], model=new float[16], mvp=new float[16];
     private int program, posHandle, colorHandle, mvpHandle;
     private FloatBuffer cube;
-    private volatile float moveX=0, moveY=0, cameraAngle=0;
+    private volatile float moveX=0, moveY=0;
     private volatile float joyX, joyY;
-    private float playerX=0, playerZ=0, time=0;
+    private volatile float playerX=0, playerZ=0, cameraAngle=0;
+    private float time=0;
     private final float[] enemyX={-8f,12f,18f,-19f,-24f,25f,3f,-5f};
     private final float[] enemyZ={8f,13f,-16f,-8f,-18f,16f,25f,-25f};
     private final boolean[] enemyAlive={true,true,true,true,true,true,true,true};
@@ -37,6 +38,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     private String lootMessage="ЗНАЙДИ ЯЩИК У GREYSTONE";
     private float damageClock=0;
     private volatile int outfit=0, weather=0;
+    private int appliedWeather=-1;
     private static final String[] OUTFITS={"РОЗВІДНИК","ШТУРМОВИК","ПІВНІЧ"};
     private static final String[] WEATHER={"ЯСНО","ТУМАН","ДОЩ"};
     private static final String VERT="attribute vec4 aPosition; uniform mat4 uMVP; void main(){ gl_Position=uMVP*aPosition; }";
@@ -60,12 +62,14 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         GLES20.glEnable(GLES20.GL_DEPTH_TEST);setSky();
     }
     private void setSky(){
+        appliedWeather=weather;
         if(weather==0)GLES20.glClearColor(0.42f,0.68f,0.83f,1f);
         else if(weather==1)GLES20.glClearColor(0.48f,0.53f,0.53f,1f);
         else GLES20.glClearColor(0.22f,0.31f,0.39f,1f);
     }
     @Override public void onSurfaceChanged(GL10 gl,int w,int h){GLES20.glViewport(0,0,w,h);Matrix.perspectiveM(projection,0,58f,(float)w/Math.max(1,h),0.1f,180f);}
     @Override public void onDrawFrame(GL10 gl){
+        if(appliedWeather!=weather)setSky();
         float dt=0.016f;time+=dt;
         if(health>0){
             playerX+=(-moveX*(float)Math.sin(cameraAngle)+moveY*(float)Math.cos(cameraAngle))*3.4f*dt;
@@ -271,7 +275,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     public void turnCamera(float dx){cameraAngle+=dx;}
     public void releaseTouch(){moveX=0;moveY=0;}
     public void nextOutfit(){outfit=(outfit+1)%OUTFITS.length;}
-    public void nextWeather(){weather=(weather+1)%WEATHER.length;setSky();}
+    public void nextWeather(){weather=(weather+1)%WEATHER.length;}
     public String getOutfitName(){return OUTFITS[outfit];}
     public String getWeatherName(){return WEATHER[weather];}
 }
