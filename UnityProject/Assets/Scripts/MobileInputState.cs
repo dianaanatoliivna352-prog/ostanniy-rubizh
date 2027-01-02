@@ -7,6 +7,7 @@ public static class MobileInputState
     public static bool SprintHeld;
     public static bool JumpPressed;
     public static bool CrouchPressed;
+    public static bool PronePressed;
     public static bool IsTouchMode;
 
     public static void Reset()
@@ -16,5 +17,6 @@ public static class MobileInputState
         SprintHeld = false;
         JumpPressed = false;
         CrouchPressed = false;
+        PronePressed = false;
     }
 }
