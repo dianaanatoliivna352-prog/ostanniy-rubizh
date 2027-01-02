@@ -11,6 +11,7 @@ import android.widget.Toast;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.ArrayAdapter;
+import android.widget.SeekBar;
 import android.widget.LinearLayout;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -32,7 +33,7 @@ import java.util.Map;
 public class MainActivity extends Activity {
     private GameSurface game;
     private TextView hud, outfitLabel, weatherLabel, fireLabel, medkitLabel, reloadLabel, lootLabel, inventoryLabel, inventoryPanel, mapLabel, mapPanel, shopLabel, shopBalance;
-    private LinearLayout shopPanel, reportPanel, committeePanel, ownerPanel;
+    private LinearLayout shopPanel, reportPanel, committeePanel, ownerPanel, trainingPanel;
     private EditText reportPlayerInput, reportDetailsInput;
     private Spinner reportReasonSpinner;
     private TextView reportCountLabel;
@@ -41,6 +42,7 @@ public class MainActivity extends Activity {
     private int lastRewardedKills = 0;
     private int coinBalance = 0;
     private int rubyBalance = 0;
+    private float aimSensitivity = 0.006f;
     private final Map<String, TextView> rubyPriceViews = new HashMap<>();
     private final Map<String, ProductDetails> rubyProducts = new HashMap<>();
     private static final String[] RUBY_PRODUCT_IDS = {"rubies_100", "rubies_550", "rubies_1200"};
@@ -94,6 +96,16 @@ public class MainActivity extends Activity {
         weatherLabel.setOnClickListener(v -> onGameThread(() -> { game.renderer.nextWeather(); runOnUiThread(this::updateLabels); }));
         controls.addView(outfitLabel);
         controls.addView(weatherLabel);
+        TextView trainingButton = makeButton("НАВЧАЛЬНИЙ ДВІР");
+        trainingButton.setOnClickListener(v -> {
+            boolean open = trainingPanel.getVisibility() != View.VISIBLE;
+            trainingPanel.setVisibility(open ? View.VISIBLE : View.GONE);
+            reportPanel.setVisibility(View.GONE);
+            committeePanel.setVisibility(View.GONE);
+            ownerPanel.setVisibility(View.GONE);
+            shopPanel.setVisibility(View.GONE);
+        });
+        controls.addView(trainingButton);
         TextView reportButton = makeButton("СКАРГА / МОДЕРАТОРИ");
         reportButton.setOnClickListener(v -> {
             boolean open = reportPanel.getVisibility() != View.VISIBLE;
@@ -318,7 +330,88 @@ public class MainActivity extends Activity {
         ownerParams.setMargins(24, 24, 24, 24);
         root.addView(ownerPanel, ownerParams);
 
-        root.addView(controls, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT));
+        trainingPanel = new LinearLayout(this);
+        trainingPanel.setOrientation(LinearLayout.VERTICAL);
+        trainingPanel.setPadding(22, 18, 22, 18);
+        trainingPanel.setBackgroundColor(0xF01B2923);
+        TextView trainingTitle = new TextView(this);
+        trainingTitle.setText("НАВЧАЛЬНИЙ ДВІР • НАЛАШТУВАННЯ");
+        trainingTitle.setTextColor(0xFFFFD76A);
+        trainingTitle.setTextSize(18);
+        trainingTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        trainingPanel.addView(trainingTitle);
+        TextView aimTitle = new TextView(this);
+        aimTitle.setText("ЧУТЛИВІСТЬ ПОВОРОТУ КАМЕРИ");
+        aimTitle.setTextColor(Color.WHITE);
+        trainingPanel.addView(aimTitle);
+        SeekBar sensitivity = new SeekBar(this);
+        sensitivity.setMax(100);
+        int savedSensitivity = gamePrefs.getInt("aim_sensitivity", 50);
+        sensitivity.setProgress(savedSensitivity);
+        aimSensitivity = 0.001f + savedSensitivity * 0.0001f;
+        sensitivity.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {
+                aimSensitivity = 0.001f + value * 0.0001f;
+                gamePrefs.edit().putInt("aim_sensitivity", value).apply();
+            }
+            @Override public void onStartTrackingTouch(SeekBar bar) {}
+            @Override public void onStopTrackingTouch(SeekBar bar) {}
+        });
+        trainingPanel.addView(sensitivity);
+        TextView crosshairTitle = new TextView(this);
+        crosshairTitle.setText("ПРИЦІЛ");
+        crosshairTitle.setTextColor(Color.WHITE);
+        crosshairTitle.setPadding(0, 10, 0, 4);
+        trainingPanel.addView(crosshairTitle);
+        Spinner crosshair = new Spinner(this);
+        String[] sights = {"Класичний +", "Точка", "Малий хрест"};
+        ArrayAdapter<String> sightAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, sights);
+        sightAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        crosshair.setAdapter(sightAdapter);
+        crosshair.setSelection(gamePrefs.getInt("crosshair_style", 0));
+        crosshair.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                gamePrefs.edit().putInt("crosshair_style", position).apply();
+            }
+            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+        });
+        trainingPanel.addView(crosshair);
+        TextView layoutTitle = new TextView(this);
+        layoutTitle.setText("РОЗКЛАДКА КНОПОК");
+        layoutTitle.setTextColor(Color.WHITE);
+        layoutTitle.setPadding(0, 10, 0, 4);
+        trainingPanel.addView(layoutTitle);
+        Spinner layoutChoice = new Spinner(this);
+        String[] layouts = {"Кнопки праворуч", "Кнопки ліворуч"};
+        ArrayAdapter<String> layoutAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, layouts);
+        layoutAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        layoutChoice.setAdapter(layoutAdapter);
+        layoutChoice.setSelection(gamePrefs.getInt("control_layout", 0));
+        layoutChoice.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                gamePrefs.edit().putInt("control_layout", position).apply();
+                FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) controls.getLayoutParams();
+                params.gravity = position == 0 ? Gravity.TOP | Gravity.RIGHT : Gravity.TOP | Gravity.LEFT;
+                controls.setLayoutParams(params);
+            }
+            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+        });
+        trainingPanel.addView(layoutChoice);
+        TextView trainingNote = new TextView(this);
+        trainingNote.setText("Тут можна тренувати прицілювання та підібрати зручне керування. Вільне перетягування кожної кнопки й окрема бойова зона тренувань будуть наступним етапом.");
+        trainingNote.setTextColor(0xFFD6DED8);
+        trainingNote.setTextSize(11);
+        trainingNote.setPadding(0, 12, 0, 8);
+        trainingPanel.addView(trainingNote);
+        TextView trainingClose = makeButton("ЗАКРИТИ");
+        trainingClose.setOnClickListener(v -> trainingPanel.setVisibility(View.GONE));
+        trainingPanel.addView(trainingClose);
+        trainingPanel.setVisibility(View.GONE);
+        FrameLayout.LayoutParams trainingParams = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
+        trainingParams.setMargins(24, 24, 24, 24);
+        root.addView(trainingPanel, trainingParams);
+
+        root.addView(controls, new FrameLayout.LayoutParams(-2, -2, (gamePrefs.getInt("control_layout", 0) == 0 ? Gravity.TOP | Gravity.RIGHT : Gravity.TOP | Gravity.LEFT)));
         setContentView(root);
         initBilling();
         handler.post(refresh);
@@ -458,7 +551,7 @@ public class MainActivity extends Activity {
                 return true;
             }
             if (e.getAction()==MotionEvent.ACTION_MOVE) {
-                if (look) renderer.turnCamera((x-downX)*0.006f);
+                if (look) renderer.turnCamera((x-downX)*aimSensitivity);
                 else renderer.moveJoystick(x,y);
                 downX=x; downY=y; return true;
             }
