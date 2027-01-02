@@ -34,6 +34,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     private boolean supplyAvailable=true;
     private String lootMessage="ЗНАЙДИ ЯЩИК У GREYSTONE";
     private float damageClock=0;
+    private volatile boolean paused=false;
     private volatile int outfit=0, weather=0;
     private static final String[] OUTFITS={"РОЗВІДНИК","ШТУРМОВИК","ПІВНІЧ"};
     private static final String[] WEATHER={"ЯСНО","ТУМАН","ДОЩ"};
@@ -64,6 +65,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     }
     @Override public void onSurfaceChanged(GL10 gl,int w,int h){GLES20.glViewport(0,0,w,h);Matrix.perspectiveM(projection,0,58f,(float)w/Math.max(1,h),0.1f,180f);}
     @Override public void onDrawFrame(GL10 gl){
+        if(paused)return;
         float dt=0.016f;time+=dt;
         if(health>0){
             playerX+=(-moveX*(float)Math.sin(cameraAngle)+moveY*(float)Math.cos(cameraAngle))*3.4f*dt;
@@ -193,6 +195,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,36);
     }
     public void restart(){
+        paused=false;
         playerX=0;playerZ=0;cameraAngle=0;
         ammo=12;reserveAmmo=60;pistolAmmo=8;pistolReserve=32;pistolEquipped=false;bulletDamage=34;kills=0;health=100;armor=50;medkits=2;wave=1;waveBreak=0;
         enemyX[0]=-8f;enemyX[1]=12f;enemyX[2]=18f;enemyX[3]=-19f;enemyX[4]=-24f;enemyX[5]=25f;enemyX[6]=3f;enemyX[7]=-5f;
@@ -202,6 +205,8 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
         supplyAvailable=true;lootMessage="ЗНАЙДИ ЯЩИК У GREYSTONE";
         moveX=0;moveY=0;
     }
+    public void setPaused(boolean value){paused=value;}
+    public boolean isPaused(){return paused;}
     public void fire(){if(health<=0)return;if(bulletLife<=0){if(pistolEquipped){if(pistolAmmo<=0)return;pistolAmmo--;bulletDamage=22;}else{if(ammo<=0)return;ammo--;bulletDamage=34;}bulletX=playerX;bulletZ=playerZ;bulletLife=1.8f;}}
     public void switchWeapon(){pistolEquipped=!pistolEquipped;}
     public String getWeaponName(){return pistolEquipped?"ПІСТОЛЕТ":"ШТУРМОВА ГВИНТІВКА";}
