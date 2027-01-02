@@ -3,7 +3,7 @@ using UnityEngine;
 [RequireComponent(typeof(CharacterController))]
 public sealed class ThirdPersonPlayerController : MonoBehaviour
 {
-    [SerializeField] float walkSpeed = 3.8f, sprintSpeed = 6.2f, crouchSpeed = 1.8f;
+    [SerializeField] float walkSpeed = 3.8f, sprintSpeed = 6.2f, crouchSpeed = 1.8f, aimSpeed = 2.6f;
     [SerializeField] float gravity = -22f, jumpHeight = 1.15f, turnSmooth = 0.1f;
     [SerializeField] Animator animator;
     CharacterController motor;
@@ -36,14 +36,14 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
             if (touch) MobileInputState.PronePressed = false;
         }
 
+        bool aiming = touch ? CombatInputState.AimHeld : Input.GetMouseButton(1);
         bool sprintHeld = touch ? MobileInputState.SprintHeld : Input.GetKey(KeyCode.LeftShift);
-        bool sprint = sprintHeld && !crouched && !prone && stick.sqrMagnitude > .01f;
+        bool sprint = sprintHeld && !aiming && !crouched && !prone && stick.sqrMagnitude > .01f;
         Transform cam = Camera.main ? Camera.main.transform : transform;
         Vector3 forward = Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized;
         Vector3 right = Vector3.ProjectOnPlane(cam.right, Vector3.up).normalized;
         Vector3 move = (forward * stick.y + right * stick.x).normalized;
 
-        bool aiming = touch ? CombatInputState.AimHeld : Input.GetMouseButton(1);
         Vector3 facing = aiming ? forward : move;
         if (facing.sqrMagnitude > .001f)
         {
@@ -51,7 +51,7 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
             transform.rotation = Quaternion.Euler(0, Mathf.SmoothDampAngle(transform.eulerAngles.y, angle, ref turnVelocity, turnSmooth), 0);
         }
 
-        motor.Move(move * (prone ? 1.0f : crouched ? crouchSpeed : sprint ? sprintSpeed : walkSpeed) * Time.deltaTime);
+        motor.Move(move * (prone ? 1.0f : crouched ? crouchSpeed : sprint ? sprintSpeed : aiming ? aimSpeed : walkSpeed) * Time.deltaTime);
         if (motor.isGrounded && verticalSpeed < 0) verticalSpeed = -2f;
 
         bool jumpPressed = touch ? MobileInputState.JumpPressed : Input.GetButtonDown("Jump");
@@ -67,6 +67,7 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
             animator.SetBool("IsGrounded", motor.isGrounded);
             animator.SetBool("IsCrouched", crouched);
             animator.SetBool("IsProne", prone);
+            animator.SetBool("IsAiming", aiming);
             animator.SetBool("IsSprinting", sprint);
         }
     }
@@ -105,11 +106,8 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
     {
         // Keep the character's feet fixed while checking the taller capsule.
         Vector3 feet = transform.TransformPoint(motor.center - Vector3.up * (motor.height * .5f));
-        float halfSegment = Mathf.Max(0f, height * .5f - radius);
         Vector3 bottomSphere = feet + Vector3.up * (radius + .025f);
         Vector3 topSphere = feet + Vector3.up * (height - radius);
-        if (halfSegment > 0f)
-            bottomSphere = feet + Vector3.up * (radius + .025f);
         Collider[] overlaps = Physics.OverlapCapsule(
             bottomSphere, topSphere, Mathf.Max(.01f, radius - .025f),
             ~0, QueryTriggerInteraction.Ignore);
