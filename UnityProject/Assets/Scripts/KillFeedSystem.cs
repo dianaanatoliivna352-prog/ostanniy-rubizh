@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using OstanniyRubizh.Localization;
 
 public static class KillFeedSystem
 {
@@ -34,8 +35,18 @@ public sealed class KillFeedHud : MonoBehaviour
         tr.offsetMin = new Vector2(10,2); tr.offsetMax = new Vector2(-8,-2);
         Text text = label.GetComponent<Text>();
         text.font = font; text.fontSize = 20; text.alignment = TextAnchor.MiddleRight;
-        text.color = style >= 4 ? new Color(1f,.72f,.22f) : Color.white;
-        text.text = Safe(killer) + "  ✦  " + Safe(victim) + "   [" + Safe(weapon) + "]";
+        int tier = Mathf.Clamp(style, 0, 4);
+        text.color = TierColor(tier);
+        string[] tierKeys =
+        {
+            "arsenal.tier.standard", "arsenal.tier.rare", "arsenal.tier.epic",
+            "arsenal.tier.legendary", "arsenal.tier.mythic"
+        };
+        string tierName = LocalizationManager.Instance
+            ? LocalizationManager.Instance.Get(tierKeys[tier])
+            : new[] { "Звичайний", "Рідкісний", "Епічний", "Легендарний", "Міфічний" }[tier];
+        text.text = Safe(killer) + "  ✦  " + Safe(victim) + "   [" + Safe(weapon) +
+            "]  ·  " + tierName;
         entries.Insert(0, row);
         while (entries.Count > 4)
         {
@@ -52,6 +63,18 @@ public sealed class KillFeedHud : MonoBehaviour
             rect.offsetMax = Vector2.zero;
         }
         Destroy(row, 5f);
+    }
+
+    static Color TierColor(int tier)
+    {
+        switch (tier)
+        {
+            case 1: return new Color(.28f, .82f, .42f, 1f); // Rare
+            case 2: return new Color(.28f, .62f, 1f, 1f);   // Epic
+            case 3: return new Color(.72f, .38f, .95f, 1f); // Legendary
+            case 4: return new Color(1f, .72f, .22f, 1f);   // Mythic
+            default: return new Color(.86f, .88f, .9f, 1f);
+        }
     }
 
     static string Safe(string value)
