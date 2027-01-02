@@ -6,7 +6,7 @@ public sealed class ThirdPersonCameraRig : MonoBehaviour
     [SerializeField] float distance = 4.2f, aimDistance = 2.6f, sensitivity = 2.2f, touchSensitivity = .10f, followSharpness = 16f;
     [SerializeField] float minPitch = -28f, maxPitch = 62f;
     [SerializeField] LayerMask obstructionMask = ~0;
-    float yaw, pitch = 12f;
+    float yaw, pitch = 12f, recoilPitch, recoilYaw;
     Camera attachedCamera;
 
     void Start()
@@ -38,7 +38,9 @@ public sealed class ThirdPersonCameraRig : MonoBehaviour
             pitch = Mathf.Clamp(pitch - Input.GetAxis("Mouse Y") * sensitivity, minPitch, maxPitch);
         }
 
-        Quaternion rotation = Quaternion.Euler(pitch, yaw, 0);
+        recoilPitch = Mathf.Lerp(recoilPitch, 0f, 1f - Mathf.Exp(-8f * Time.deltaTime));
+        recoilYaw = Mathf.Lerp(recoilYaw, 0f, 1f - Mathf.Exp(-10f * Time.deltaTime));
+        Quaternion rotation = Quaternion.Euler(pitch - recoilPitch, yaw + recoilYaw, 0);
         Vector3 pivot = target.position + Vector3.up * 1.5f + target.right * (aiming ? .30f : .5f);
         float wantedDistance = aiming ? aimDistance : distance;
         Vector3 offset = -rotation * Vector3.forward * wantedDistance;
@@ -52,4 +54,10 @@ public sealed class ThirdPersonCameraRig : MonoBehaviour
     }
 
     public void SetTarget(Transform value) => target = value;
+
+    public void AddRecoil(float pitchKick, float yawKick)
+    {
+        recoilPitch = Mathf.Clamp(recoilPitch + pitchKick, -2f, 8f);
+        recoilYaw = Mathf.Clamp(recoilYaw + yawKick, -4f, 4f);
+    }
 }
