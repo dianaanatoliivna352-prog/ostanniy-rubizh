@@ -16,6 +16,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.os.Handler;
 import android.os.Looper;
+import android.content.SharedPreferences;
 import com.android.billingclient.api.BillingClient;
 import com.android.billingclient.api.BillingResult;
 import com.android.billingclient.api.PendingPurchasesParams;
@@ -30,6 +31,9 @@ public class MainActivity extends Activity {
     private TextView hud, outfitLabel, weatherLabel, fireLabel, medkitLabel, reloadLabel, lootLabel, inventoryLabel, inventoryPanel, mapLabel, mapPanel, shopLabel, shopBalance;
     private LinearLayout shopPanel;
     private BillingClient billingClient;
+    private SharedPreferences gamePrefs;
+    private int lastRewardedKills = 0;
+    private int rubyBalance = 0;
     private final Map<String, TextView> rubyPriceViews = new HashMap<>();
     private final Map<String, ProductDetails> rubyProducts = new HashMap<>();
     private static final String[] RUBY_PRODUCT_IDS = {"rubies_100", "rubies_550", "rubies_1200"};
@@ -37,10 +41,18 @@ public class MainActivity extends Activity {
     private final Runnable refresh = new Runnable() {
         @Override public void run() {
             if (game != null && hud != null) {
-                hud.setText("ОСТАННІЙ РУБІЖ  •  GREYSTONE\n" + game.renderer.getHudStats());
+                int currentKills = game.renderer.getKills();
+                if (currentKills < lastRewardedKills) lastRewardedKills = 0;
+                if (currentKills > lastRewardedKills) {
+                    rubyBalance += (currentKills - lastRewardedKills) * 5;
+                    gamePrefs.edit().putInt("ruby_balance", rubyBalance).apply();
+                    lastRewardedKills = currentKills;
+                }
+                hud.setText("ОСТАННІЙ РУБІЖ  •  GREYSTONE\\n" + game.renderer.getHudStats());
                 if (inventoryPanel != null && inventoryPanel.getVisibility() == View.VISIBLE) inventoryPanel.setText(game.renderer.getInventoryText());
                 if (mapPanel != null && mapPanel.getVisibility() == View.VISIBLE) mapPanel.setText(game.renderer.getMapText());
                 if (fireLabel != null) fireLabel.setText("ВОГОНЬ  •  " + game.renderer.getCurrentAmmo() + " / " + game.renderer.getCurrentReserve());
+                if (shopBalance != null) shopBalance.setText("ВАШ БАЛАНС: " + rubyBalance + " ♦");
                 handler.postDelayed(this, 700);
             }
         }
@@ -49,6 +61,8 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
         getWindow().getDecorView().setSystemUiVisibility(5894 | 1024 | 512);
+        gamePrefs = getSharedPreferences("last_frontier_data", MODE_PRIVATE);
+        rubyBalance = gamePrefs.getInt("ruby_balance", 0);
         FrameLayout root = new FrameLayout(this);
         game = new GameSurface();
         root.addView(game, new FrameLayout.LayoutParams(-1, -1));
@@ -153,7 +167,7 @@ public class MainActivity extends Activity {
         shopTitle.setTypeface(Typeface.DEFAULT_BOLD);
         shopPanel.addView(shopTitle);
         shopBalance = new TextView(this);
-        shopBalance.setText("ВАШ БАЛАНС: 0 ♦");
+        shopBalance.setText("ВАШ БАЛАНС: " + rubyBalance + " ♦");
         shopBalance.setTextColor(Color.WHITE);
         shopBalance.setTextSize(17);
         shopBalance.setPadding(0, 14, 0, 18);
