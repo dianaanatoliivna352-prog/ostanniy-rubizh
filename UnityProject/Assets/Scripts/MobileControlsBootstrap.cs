@@ -12,6 +12,7 @@ public sealed class MobileControlsBootstrap : MonoBehaviour
     {
         canvas = GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.enabled = Application.isMobilePlatform;
         CanvasScaler scaler = GetComponent<CanvasScaler>();
         if (!scaler) scaler = gameObject.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
