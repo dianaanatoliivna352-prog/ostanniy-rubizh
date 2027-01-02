@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
                     gamePrefs.edit().putInt("coin_balance", coinBalance).apply();
                     lastRewardedKills = currentKills;
                 }
-                hud.setText("ОСТАННІЙ РУБІЖ  •  GREYSTONE\\nМОНЕТИ: " + coinBalance + "   РУБІНИ: " + rubyBalance + " ♦\\n" + game.renderer.getHudStats());
+                hud.setText("ОСТАННІЙ РУБІЖ  •  GREYSTONE\nМОНЕТИ: " + coinBalance + "   РУБІНИ: " + rubyBalance + " ♦\n" + game.renderer.getHudStats());
                 if (inventoryPanel != null && inventoryPanel.getVisibility() == View.VISIBLE) inventoryPanel.setText(game.renderer.getInventoryText());
                 if (mapPanel != null && mapPanel.getVisibility() == View.VISIBLE) mapPanel.setText(game.renderer.getMapText());
                 if (fireLabel != null) fireLabel.setText("ВОГОНЬ  •  " + game.renderer.getCurrentAmmo() + " / " + game.renderer.getCurrentReserve());
