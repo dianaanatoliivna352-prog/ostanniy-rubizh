@@ -17,6 +17,12 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     private volatile float joyX, joyY;
     private volatile float playerX=0, playerZ=0, cameraAngle=0;
     private float time=0;
+    private static final float[] SOLID_BUILDING_X={-12f,-3f,9f,15f,-15f};
+    private static final float[] SOLID_BUILDING_Z={-13f,-15f,-12f,4f,12f};
+    private static final float[] SOLID_BUILDING_W={7f,6f,8f,5f,6f};
+    private static final float[] SOLID_BUILDING_D={6f,5f,7f,6f,5f};
+    private static final float[][] DISTRICT_SITES={{0,-24},{9,-22},{18,-16},{24,-7},{24,5},{20,16},{10,23},{-3,24},{-14,20},{-23,12},{-25,0},{-22,-12},{-15,-20},{-7,-23},{5,13},{-8,7}};
+    private static final float[][] BUNKER_SITES={{-24,-23},{23,22},{-24,23}};
     private final float[] enemyX={-8f,12f,18f,-19f,-24f,25f,3f,-5f};
     private final float[] enemyZ={8f,13f,-16f,-8f,-18f,16f,25f,-25f};
     private final boolean[] enemyAlive={true,true,true,true,true,true,true,true};
@@ -131,24 +137,17 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     }
     private boolean blocked(float x,float z){
         final float radius=0.58f;
-        // Main Greystone settlement.
-        float[] bx={-12f,-3f,9f,15f,-15f};
-        float[] bz={-13f,-15f,-12f,4f,12f};
-        float[] bw={7f,6f,8f,5f,6f};
-        float[] bd={6f,5f,7f,6f,5f};
-        for(int i=0;i<bx.length;i++){
-            if(Math.abs(x-bx[i])<bw[i]*0.5f+radius && Math.abs(z-bz[i])<bd[i]*0.5f+radius)return true;
+        for(int i=0;i<SOLID_BUILDING_X.length;i++){
+            if(Math.abs(x-SOLID_BUILDING_X[i])<SOLID_BUILDING_W[i]*0.5f+radius
+                    && Math.abs(z-SOLID_BUILDING_Z[i])<SOLID_BUILDING_D[i]*0.5f+radius)return true;
         }
-        // Buildings in the outer districts.
-        float[][] sites={{0,-24},{9,-22},{18,-16},{24,-7},{24,5},{20,16},{10,23},{-3,24},{-14,20},{-23,12},{-25,0},{-22,-12},{-15,-20},{-7,-23},{5,13},{-8,7}};
-        for(int i=0;i<sites.length;i++){
+        for(int i=0;i<DISTRICT_SITES.length;i++){
             float w=2.8f+(i%3)*0.8f;
             float d=2.8f+(i%2)*1.0f;
-            if(Math.abs(x-sites[i][0])<w*0.5f+radius && Math.abs(z-sites[i][1])<d*0.5f+radius)return true;
+            if(Math.abs(x-DISTRICT_SITES[i][0])<w*0.5f+radius
+                    && Math.abs(z-DISTRICT_SITES[i][1])<d*0.5f+radius)return true;
         }
-        // Sealed bunker structures are solid too.
-        float[][] bunkers={{-24,-23},{23,22},{-24,23}};
-        for(float[] p:bunkers){
+        for(float[] p:BUNKER_SITES){
             if(Math.abs(x-p[0])<2.15f+radius && Math.abs(z-p[1])<2.15f+radius)return true;
         }
         return false;
