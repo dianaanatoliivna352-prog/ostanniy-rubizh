@@ -30,7 +30,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     private static final int MAX_BULLETS=8;
     private final float[] bulletX=new float[MAX_BULLETS],bulletZ=new float[MAX_BULLETS],bulletLife=new float[MAX_BULLETS];
     private final int[] bulletDamage=new int[MAX_BULLETS];
-    private int ammo=12,reserveAmmo=60,pistolAmmo=8,pistolReserve=32,bulletDamage=34,kills=0,health=100,armor=50,medkits=2,wave=1;
+    private int ammo=12,reserveAmmo=60,pistolAmmo=8,pistolReserve=32,kills=0,health=100,armor=50,medkits=2,wave=1;
     private boolean pistolEquipped=false;
     private float waveBreak=0;
     private boolean supplyAvailable=true;
