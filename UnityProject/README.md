@@ -21,12 +21,16 @@
 ## Каталог арсеналу
 Каталог даних розташований у `Assets/Scripts/ArsenalCatalog.cs`. Він містить оригінальні назви та категорії, але **ще не є готовою зброєю в сцені**: 3D-моделі, анімації, звуки, реальні характеристики, меню вибору, прокачування, Kill Chat і Kill Box реалізуються та перевіряються окремими етапами. Назви й силуети створюються для «Останнього рубежу», без копіювання моделей PUBG.
 
-## Як створити тестову сцену
-1. Створи Unity 2022.3 LTS або новіший 3D-проєкт.
-2. Скопіюй папку `Assets` з цього каталогу в Unity-проєкт.
-3. Відкрий меню **Ostanniy Rubizh → Build Greystone Demo Scene**.
-4. Unity створить сцену `Assets/Scenes/GreystoneDemo.unity` та додасть її до Build Settings.
-5. Для тесту на ПК потрібен старий Input Manager (Active Input Handling: Input Manager або Both).
+## Як відкрити Unity-заготовку
+1. Встанови Unity Hub та Unity **2022.3.20f1** з Android Build Support (SDK/NDK та OpenJDK).
+2. У Unity Hub натисни **Add → Add project from disk** і вибери саме папку `UnityProject` цього репозиторію.
+3. Дочекайся імпорту пакета UGUI та компіляції скриптів. Якщо Unity покаже помилки, спочатку виправ їх — сцена ще не перевірялася в редакторі.
+4. У редакторі відкрий меню **Ostanniy Rubizh → Build Greystone Demo Scene**.
+5. Unity має створити `Assets/Scenes/GreystoneDemo.unity` і додати її до Build Settings.
+6. Для ПК потрібен старий Input Manager (Active Input Handling: Input Manager або Both). Для Android перевір сенсорне керування на реальному пристрої.
+7. Перед APK-збіркою вибери Android у Build Profiles/Build Settings, перевір package identifier, орієнтацію екрана, мінімальну версію Android і налаштування IL2CPP/ARM64.
+
+У репозиторії тепер є `ProjectSettings/ProjectVersion.txt`, `Packages/manifest.json` і `.gitignore` для Unity. Це мінімальна структура для відкриття проєкту, але не повний набір згенерованих Unity ProjectSettings та готова сцена. Сцену потрібно створити командою редактора вище.
 
 ## Що ще потрібно до справжньої демоверсії
 - Художньо створена людина з якісною анатомією, скелетом, одягом/бронею та повним набором анімацій. Поточний боєць — лише тимчасовий процедурний макет.
