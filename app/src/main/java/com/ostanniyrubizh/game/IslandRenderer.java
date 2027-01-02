@@ -261,6 +261,7 @@ public class IslandRenderer implements GLSurfaceView.Renderer {
     private int countLootDrops(){int count=0;for(boolean available:lootDropAvailable)if(available)count++;return count;}
 
     public void reload(){if(health<=0)return;if(pistolEquipped){if(pistolAmmo<12 && pistolReserve>0){int needed=12-pistolAmmo;int loaded=Math.min(needed,pistolReserve);pistolAmmo+=loaded;pistolReserve-=loaded;}}else if(ammo<30 && reserveAmmo>0){int needed=30-ammo;int loaded=Math.min(needed,reserveAmmo);ammo+=loaded;reserveAmmo-=loaded;}}
+    public int getKills(){return kills;}
     public String getHudStats(){int alive=0;for(boolean a:enemyAlive)if(a)alive++;String state=health==0?"ПОРАЗКА • НАТИСНИ ПОЧАТИ ЗАНОВО":(alive==0?"РАЙОН ЗАЧИЩЕНО • НАСТУПНА ХВИЛЯ ЗА "+Math.max(0,(int)Math.ceil(5f-waveBreak))+" С":"");return "ЗБРОЯ "+getWeaponName()+"  |  ХВИЛЯ "+wave+"  |  ЗДОРОВ’Я "+health+"%  |  БРОНЯ "+armor+"  |  НАБОЇ "+getCurrentAmmo()+"/"+getCurrentReserve()+"  |  АПТЕЧКИ "+medkits+"  |  УСУНЕНО "+kills+"  |  ЦІЛІ "+alive+(state.isEmpty()?"":"  |  "+state);}
     public void useMedkit(){if(medkits>0 && health>0 && health<100){medkits--;health=Math.min(100,health+40);}}
     public int getMedkits(){return medkits;}
