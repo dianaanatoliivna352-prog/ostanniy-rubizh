@@ -76,6 +76,25 @@ namespace OstanniyRubizh.Localization
 
         public static GameLanguage DetectSystemLanguage()
         {
+            // Unity reports Portuguese without a region on some Android devices.
+            // Read the device locale tag so Brazilian Portuguese is selected correctly.
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                using (AndroidJavaClass localeClass = new AndroidJavaClass("java.util.Locale"))
+                using (AndroidJavaObject locale = localeClass.CallStatic<AndroidJavaObject>("getDefault"))
+                {
+                    string languageTag = locale.Call<string>("toLanguageTag");
+                    if (!string.IsNullOrEmpty(languageTag) &&
+                        languageTag.StartsWith("pt-BR", StringComparison.OrdinalIgnoreCase))
+                        return GameLanguage.PortugueseBrazil;
+                }
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("Could not read Android locale; using Unity system language. " + exception.Message);
+            }
+#endif
             switch (Application.systemLanguage)
             {
                 case SystemLanguage.Ukrainian: return GameLanguage.Ukrainian;
