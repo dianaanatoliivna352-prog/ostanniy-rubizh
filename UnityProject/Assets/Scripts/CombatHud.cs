@@ -42,6 +42,11 @@ public sealed class CombatHud : MonoBehaviour
         return text;
     }
 
+    string L(string key, string fallback)
+    {
+        return LocalizationManager.Instance ? LocalizationManager.Instance.Get(key) : fallback;
+    }
+
     void Update()
     {
         bool touch = Application.isMobilePlatform || MobileInputState.IsTouchMode;
@@ -66,16 +71,19 @@ public sealed class CombatHud : MonoBehaviour
                 : weapon.ReserveAmmo <= 0
                     ? new Color(1f, .68f, .22f, 1f)
                     : Color.white;
-            reloadText.text = weapon.IsReloading ? "RELOADING..." :
-                weapon.Magazine == 0 && weapon.ReserveAmmo == 0 ? "NO AMMO" : "";
+            reloadText.text = weapon.IsReloading ? L("hud.reload", "RELOADING...") :
+                weapon.Magazine == 0 && weapon.ReserveAmmo == 0 ? L("hud.no_ammo", "NO AMMO") : "";
             var item = weapon.EquippedItem;
             if (item != null)
             {
-                string tier = OstanniyRubizh.Progression.WeaponProgression.GetTierName(weapon.EquippedEvolution);
+                string tier = L("arsenal.tier." + weapon.EquippedEvolution.ToString().ToLowerInvariant(),
+                    OstanniyRubizh.Progression.WeaponProgression.GetTierName(weapon.EquippedEvolution));
                 int total = weapon.WeaponEliminations;
                 int remaining = weapon.EliminationsToNextTier;
-                weaponMasteryText.text = item.Name + "  •  " + tier + "  •  " + total + " усунень" +
-                    (remaining > 0 ? "  •  ще " + remaining + " до наступного рівня" : "  •  МАКСИМУМ");
+                weaponMasteryText.text = item.Name + "  •  " + tier + "  •  " + total + " " +
+                    L("hud.eliminations", "усунень") +
+                    (remaining > 0 ? "  •  " + L("hud.next_level", "ще {0} до наступного рівня").Replace("{0}", remaining.ToString()) :
+                    "  •  " + L("hud.max_level", "МАКСИМУМ"));
             }
         }
         if (playerHealth)
