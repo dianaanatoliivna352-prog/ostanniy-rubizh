@@ -49,11 +49,17 @@ public sealed class ThirdPersonWeapon : MonoBehaviour
         if (!viewCamera) return;
 
         Ray ray = viewCamera.ViewportPointToRay(new Vector3(.5f, .5f, 0));
-        if (Physics.Raycast(ray, out RaycastHit hit, range, hitMask, QueryTriggerInteraction.Ignore))
+        RaycastHit[] hits = Physics.RaycastAll(ray, range, hitMask, QueryTriggerInteraction.Ignore);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        foreach (RaycastHit hit in hits)
         {
+            if (hit.transform == transform || hit.transform.IsChildOf(transform)) continue;
             IDamageable receiver = hit.collider.GetComponentInParent<IDamageable>();
             if (receiver != null) receiver.ApplyDamage(damage);
+            break;
         }
+        ThirdPersonCameraRig cameraRig = viewCamera.GetComponent<ThirdPersonCameraRig>();
+        if (cameraRig) cameraRig.AddRecoil(Random.Range(.45f,.8f), Random.Range(-.18f,.18f));
         if (muzzle)
         {
             muzzle.gameObject.SetActive(true);
